@@ -98,8 +98,8 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
   <ul class="how">
    <li><b>Ask the user.</b> Good questions are free and often save time.</li>
    <li><b>Investigate.</b> Tools are free. Each one can show a healthy lab's output for comparison.</li>
-   <li><b>Hints cost points.</b> The last rung gives the answer but caps you at a C.</li>
-   <li><b>Fix it properly.</b> Wrong fixes cost points, and fixes that weaken security get reopened.</li>
+   <li><b>Hints cost points.</b> The last rung gives the answer but costs most of the ticket's points.</li>
+   <li><b>Fix it properly.</b> Wrong fixes cost points. Unsafe fixes cost more, lose the time bonus and cap the shift at a B.</li>
   </ul>
  </div>
  <div class="career">
@@ -138,14 +138,13 @@ const GROUPS=[
  ['Directory and RADIUS',['ldap-user','logs-ldap','radius-test','logs-radius']],
  ['Network and platform',['logs-proxy','logs-squid','compose-ps','clock']],
  ['Applications',['logs-saml-sp','logs-saml-sp-proxied','logs-oidc-rp','logs-oidc-rp-proxied','logs-oidc-rp-egress','logs-oidc-rp-edge','logs-api']]];
-const HCOST=[50,150,300,600],PEN={wrong:150,collateral:250,trap:300,partial:100};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>{const a=Math.abs(s);return(s<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let S,timer,LEN='3';
 // Progression config (src/progression.json) and saved career state.
-const C=D.progression;
+const C=D.progression,SC=C.scoring,HCOST=SC.hintCosts,PEN=SC.fixCosts;
 // Every storage access is wrapped: if storage is blocked or full, the game keeps progress in memory for the session.
 const store={ok:true,
  get(k){try{return localStorage.getItem(k)}catch(e){store.ok=false;return null}},
@@ -261,7 +260,12 @@ function record(t,a){
  return{resolved,mastered,newMastery:mastered&&!before.masteredAt[t.difficulty].has(t.pack),weakness:w};
 }
 const tool=(pack,id)=>(D.packs[pack]||{tools:[]}).tools.find(t=>t.tool===id);
-function best(){let b=null;b=store.get('oncall-best2');$('best').textContent=b?'Your best shift: '+b+' points':''}
+// Best scores per shift length under the current scoring; the old scoring's best is kept and shown separately.
+function best(){
+ const names={'3':'3 tickets','5':'5 tickets',all:C.shifts.allLabel,refresher:'Refresher'},legacy=store.get('oncall-best2');
+ const parts=Object.keys(names).filter(k=>P.bestScores[k]!=null).map(k=>names[k]+' '+P.bestScores[k]);
+ $('best').textContent=(parts.length?'Best shifts: '+parts.join(', ')+'.':'')+(legacy?' Legacy best (old scoring): '+legacy+' points.':'');
+}
 best();
 function start(family){
  const list=deal(LEN,family);if(!list.length)return;
@@ -276,7 +280,7 @@ function start(family){
 }
 function takeFirst(){$('brief').hidden=true;$('play').hidden=false;load();scrollTo(0,0)}
 function load(){
- const t=S.list[S.i];$('play').dataset.ticket=t.id;Object.assign(S,{el:0,hints:0,pen:0,mist:[],done:false,asked:0,sla:t.sla_seconds||180});
+ const t=S.list[S.i];$('play').dataset.ticket=t.id;Object.assign(S,{el:0,unsafe:false,resolvedEl:0,hints:0,pen:0,mist:[],done:false,asked:0,sla:t.sla_seconds||180});
  $('tkno').textContent='ticket '+(S.i+1)+' of '+S.list.length;
  const r=t.reporter||{};
  $('ticket').innerHTML=`<div class="tk-head"><span class="prio ${esc(t.priority)}">${esc(t.priority)}</span><b>${esc(t.id)}</b><span class="mute">${esc(r.name)}, ${esc(r.team)} · ${esc(t.service)}</span><span class="tier">Difficulty ${esc(t.difficulty||'?')}</span></div><p class="quote">${esc(t.message)}</p>`;
@@ -285,7 +289,10 @@ function load(){
  $('term').innerHTML='<div class="dim">Ticket '+esc(t.id)+' assigned to you. Ask the user something, or pick a tool.</div>';
  hints();fixes();$('score').textContent=S.total;tick();clearInterval(timer);timer=setInterval(()=>{if(!S.done){S.el++;tick()}},1000);
 }
-function tick(){const r=S.sla-S.el,c=$('clock');c.textContent=fmt(r);c.className='clock'+(r<0?' late':r<45?' low':'')}
+function tick(){
+ const r=S.sla-S.el,c=$('clock');c.textContent=fmt(r);c.className='clock'+(r<0?' late':r<45?' low':'');
+ if(r<0&&!$('slamsg'))$('ticket').insertAdjacentHTML('beforeend',`<p class="msg warn" id="slamsg">${esc(C.messages.slaBreached)}</p>`);
+}
 const sev=l=>/\[(error|crit|alert|emerg)\]/.test(l.text)?'error':/\[warn\]/.test(l.text)&&l.severity==='normal'?'warning':l.severity;
 function lines(x){return x.lines.map(l=>`<div class="${esc(sev(l))}">${esc(l.text)}</div>`).join('')+(x.omitted?`<div class="dim">(${x.omitted} more lines not shown)</div>`:'')}
 function run(id,healthy){
@@ -311,26 +318,28 @@ function fixes(msg){
 }
 function fix(k){
  const t=S.list[S.i],f=t.fixes[k];
- if(f.kind==='correct'||f.kind==='partial'){if(f.kind==='partial')S.pen+=PEN.partial;S.done=true;S.fk=f;hints();post();return}
- S.pen+=PEN[f.kind]||150;S.mist.push(k);
+ if(f.kind==='correct'||f.kind==='partial'){if(f.kind==='partial')S.pen+=PEN.partial;S.done=true;S.fk=f;S.resolvedEl=S.el;hints();post();return}
+ S.pen+=PEN[f.kind]||PEN.wrong;S.mist.push(k);if(SC.unsafeFixKinds.includes(f.kind))S.unsafe=true;
  const lead={wrong:"Didn't work.",collateral:'Collateral damage.',trap:'Reopened.'}[f.kind]||"Didn't work.";
- fixes(`<p class="msg ${f.kind==='wrong'?'warn':'bad'}"><b>${lead}</b> ${esc(f.outcome)} <span class="mute">(−${PEN[f.kind]||150})</span></p>`);
+ fixes(`<p class="msg ${f.kind==='wrong'?'warn':'bad'}"><b>${lead}</b> ${esc(f.outcome)} <span class="mute">(−${PEN[f.kind]||PEN.wrong}${SC.unsafeFixKinds.includes(f.kind)&&SC.unsafeFixRemovesTimeBonus?', no time bonus on this ticket':''})</span></p>`);
  const el=$('fixes');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
 }
 function post(){
  const t=S.list[S.i],p=t.postmortem;
- $('fixes').innerHTML=`<p class="msg ${S.fk.kind==='correct'?'ok':'warn'}"><b>${S.fk.kind==='correct'?'Resolved.':'Resolved, with a catch.'}</b> ${esc(S.fk.outcome)}${S.fk.kind==='partial'?' <span class="mute">(−100)</span>':''}</p><p class="lbl" style="margin-top:16px">Postmortem: ${esc(p.question)} (+100 if right)</p><div class="fixes">`+p.options.map((o,k)=>`<button data-rc="${k}">${esc(o)}</button>`).join('')+'</div>';
+ $('fixes').innerHTML=`<p class="msg ${S.fk.kind==='correct'?'ok':'warn'}"><b>${S.fk.kind==='correct'?'Resolved.':'Resolved, with a catch.'}</b> ${esc(S.fk.outcome)}${S.fk.kind==='partial'?` <span class="mute">(−${PEN.partial})</span>`:''}</p><p class="lbl" style="margin-top:16px">Postmortem: ${esc(p.question)} (+${SC.correctPostmortemBonus} if right)</p><div class="fixes">`+p.options.map((o,k)=>`<button data-rc="${k}">${esc(o)}</button>`).join('')+'</div>';
 }
 const kindsSoFar=t=>S.mist.map(k=>t.fixes[k].kind);
 function finish(k){
  const t=S.list[S.i],p=t.postmortem,ok=k===p.answer,rem=S.sla-S.el,ans=D.answers[t.pack]||{};
  const rec=record(t,{outcome:S.fk.kind,firstFixCorrect:!S.mist.length&&S.fk.kind==='correct',hints:S.hints,
   kinds:kindsSoFar(t).concat(S.fk.kind==='partial'?['partial']:[]),postmortemCorrect:ok,withinSla:rem>=0});
- const bonus=rem>0?Math.round(rem*300/S.sla):0,late=rem<0?200:0,hc=HCOST.slice(0,S.hints).reduce((a,b)=>a+b,0);
- const pts=Math.max(0,1000+bonus-late-hc-S.pen+(ok?100:0));let g=pts>=1100?'A':pts>=900?'B':pts>=650?'C':'D';if(S.hints===4&&(g==='A'||g==='B'))g='C';
+ // Time bonus at resolution; none after an unsafe fix. No SLA penalty. Clamped at the minimum ticket score.
+ const bonus=S.unsafe&&SC.unsafeFixRemovesTimeBonus?0:Math.floor(SC.maxTimeBonus*Math.max(0,1-S.resolvedEl/S.sla));
+ const hc=HCOST.slice(0,S.hints).reduce((a,b)=>a+b,0),pmb=ok?SC.correctPostmortemBonus:0;
+ const pts=Math.max(SC.minimumTicketScore,SC.baseResolution+bonus-hc-S.pen+pmb),g=gradeFor(pts,SC.maximumTicketScore,S.unsafe);
  S.total+=pts;$('score').textContent=S.total;S.results.push({id:t.id,svc:t.service,pts,g,hints:S.hints,mist:S.mist.length,time:S.el,ticket:t,outcome:S.fk.kind,kinds:kindsSoFar(t),withinSla:rem>=0,...rec});
  const row=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`,last=S.i===S.list.length-1;
- $('fixes').innerHTML=`<p class="lbl">${ok?'Postmortem correct.':'Postmortem missed: '+esc(p.options[p.answer])+'.'}</p><div style="display:flex;align-items:center;gap:18px"><span class="grade g${g}">${g}</span><span style="font-size:24px;font-weight:800">${pts} points</span></div>${rec.mastered?'<p class="msg ok">Mastered: correct first fix, at most one hint and the right root cause.</p>':rec.resolved?'':'<p class="msg warn">Resolved, not correct: this does not count towards promotion.</p>'}<div class="rows">${row('Base',1000)}${row('Time bonus ('+fmt(Math.max(rem,0))+' left)','+'+bonus)}${late?row('SLA breached','−200'):''}${row('Hints ('+S.hints+')',hc?'−'+hc:'0')}${row('Fix mistakes',S.pen?'−'+S.pen:'0')}${row('Postmortem',ok?'+100':'0')}</div><p class="lbl">The lines that cracked it</p>${evidence(t)}${ans.summary?`<p class="small" style="margin-top:10px"><b>What was broken:</b> ${esc(ans.summary)}. <a href="https://github.com/MarkHawk/identity-lab/blob/main/${esc(ans.runbook)}">Read the runbook</a></p>`:''}<button class="primary" id="next" style="margin-top:10px">${last?'End the shift':'Next ticket'}</button>`;
+ $('fixes').innerHTML=`<p class="lbl">${ok?'Postmortem correct.':'Postmortem missed: '+esc(p.options[p.answer])+'.'}</p><div style="display:flex;align-items:center;gap:18px"><span class="grade g${g}">${g}</span><span style="font-size:24px;font-weight:800">${pts} points</span></div>${rec.mastered?'<p class="msg ok">Mastered: correct first fix, at most one hint and the right root cause.</p>':rec.resolved?'':'<p class="msg warn">Resolved, not correct: this does not count towards promotion.</p>'}<div class="rows" id="breakdown">${row('Base',SC.baseResolution)}${row(S.unsafe?'Time bonus (lost after an unsafe fix)':'Time bonus ('+fmt(Math.max(S.sla-S.resolvedEl,0))+' left)','+'+bonus)}${row('Hints ('+S.hints+')',hc?'−'+hc:'0')}${row('Fix mistakes',S.pen?'−'+S.pen:'0')}${row('Postmortem',pmb?'+'+pmb:'0')}</div><p class="lbl">The lines that cracked it</p>${evidence(t)}${ans.summary?`<p class="small" style="margin-top:10px"><b>What was broken:</b> ${esc(ans.summary)}. <a href="https://github.com/MarkHawk/identity-lab/blob/main/${esc(ans.runbook)}">Read the runbook</a></p>`:''}<button class="primary" id="next" style="margin-top:10px">${last?'End the shift':'Next ticket'}</button>`;
  $('next').focus();
 }
 // Escalation ends the ticket unresolved: no points, and the root cause and evidence are shown.
@@ -345,7 +354,7 @@ function escalate(){
 const evidence=t=>(t.evidence||[]).map(e=>`<div class="ev"><b>${esc((tool(t.pack,e.tool)||{}).title||e.tool)}</b><br>${esc(e.text)}</div>`).join('');
 function home(){$('play').hidden=true;$('brief').hidden=true;$('end').hidden=true;$('start').hidden=false;queueInfo();best();desk();scrollTo(0,0)}
 // End of shift, whether the queue is done or the player pressed End shift. An unfinished ticket is discarded.
-const SC=C.scoring,unsafe=r=>r.kinds.some(k=>SC.unsafeFixKinds.includes(k));
+const unsafe=r=>r.kinds.some(k=>SC.unsafeFixKinds.includes(k));
 // Grade by share of the maximum score; capped after any unsafe fix.
 function gradeFor(score,max,wasUnsafe){
  const f=max?score/max:0,T=SC.gradeThresholds;
@@ -390,7 +399,7 @@ function end(){
  $('play').hidden=true;$('end').hidden=false;scrollTo(0,0);
  report();
  $('promo').innerHTML=S.promoted?`<div class="card promo" id="promotion"><p class="lbl">${esc(C.messages.promotionTitle)}</p><p><b>${esc(S.promoted.rank.name)}</b></p><p>${esc(S.promoted.rank.message)}</p>${S.promoted.unlocked?`<p>${esc(C.messages.unlockMessage.replace('{count}',S.promoted.unlocked))}</p>`:''}</div>`:'';
- {const b=+store.get('oncall-best2')||0;if(S.total>b)store.set('oncall-best2',S.total)}best();
+ if(!(P.bestScores[S.kind]>=S.total))P.bestScores[S.kind]=S.total;save();best();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
