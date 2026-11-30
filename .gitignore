@@ -1,2 +1,7 @@
 __pycache__/
 *.before-remap.json
+node_modules/
+tests/.build/
+test-results/
+playwright-report/
+tests/test-results/

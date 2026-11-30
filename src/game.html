@@ -81,6 +81,7 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
    <div class="opts" role="group" aria-label="Shift length"><button class="opt on" data-len="3">3 tickets</button><button class="opt" data-len="5">5 tickets</button><button class="opt" data-len="all">Every ticket</button></div>
    <button class="primary" id="go">Start the shift</button>
    <p class="note" id="best"></p>
+   <p class="note" id="nosave" hidden>Progress won't be saved in this browser: storage is unavailable, so it's kept only until you close this page.</p>
   </div>
   <ul class="how">
    <li><b>Ask the user.</b> Good questions are free and often save time.</li>
@@ -123,8 +124,28 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fmt=s=>{const a=Math.abs(s);return(s<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let S,timer,LEN='3';
+// Progression config (src/progression.json) and saved career state.
+const C=D.progression;
+// Every storage access is wrapped: if storage is blocked or full, the game keeps progress in memory for the session.
+const store={ok:true,
+ get(k){try{return localStorage.getItem(k)}catch(e){store.ok=false;return null}},
+ set(k,v){try{localStorage.setItem(k,v)}catch(e){store.ok=false}},
+ del(k){try{localStorage.removeItem(k)}catch(e){store.ok=false}}};
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function fresh(){return{version:C.version,highestRank:C.ranks[0].id,shiftsCompleted:0,ticketStats:{},familyHistory:{},bestScores:{},lastShift:null}}
+function validProgress(p){
+ return isObj(p)&&p.version===C.version&&C.ranks.some(r=>r.id===p.highestRank)&&Number.isInteger(p.shiftsCompleted)&&p.shiftsCompleted>=0&&
+  isObj(p.ticketStats)&&Object.values(p.ticketStats).every(isObj)&&isObj(p.familyHistory)&&Object.values(p.familyHistory).every(Array.isArray)&&isObj(p.bestScores);
+}
+function loadProgress(){
+ const raw=store.get(C.storageKey);
+ if(raw){try{const p=JSON.parse(raw);if(validProgress(p))return p}catch(e){}}
+ return fresh();
+}
+function save(){store.set(C.storageKey,JSON.stringify(P));$('nosave').hidden=store.ok}
+let P=loadProgress();save();
 const tool=(pack,id)=>(D.packs[pack]||{tools:[]}).tools.find(t=>t.tool===id);
-function best(){let b=null;try{b=localStorage.getItem('oncall-best2')}catch(e){}$('best').textContent=b?'Your best shift: '+b+' points':''}
+function best(){let b=null;b=store.get('oncall-best2');$('best').textContent=b?'Your best shift: '+b+' points':''}
 best();
 function deal(){
  const byPack={};for(const t of shuffle(D.tickets))(byPack[t.pack]=byPack[t.pack]||[]).push(t);
@@ -134,7 +155,7 @@ function deal(){
 }
 function start(){S={list:deal(),i:0,total:0,results:[]};$('start').hidden=true;$('end').hidden=true;$('play').hidden=false;load();scrollTo(0,0)}
 function load(){
- const t=S.list[S.i];Object.assign(S,{el:0,hints:0,pen:0,mist:[],done:false,asked:0,sla:t.sla_seconds||180});
+ const t=S.list[S.i];$('play').dataset.ticket=t.id;Object.assign(S,{el:0,hints:0,pen:0,mist:[],done:false,asked:0,sla:t.sla_seconds||180});
  $('tkno').textContent='ticket '+(S.i+1)+' of '+S.list.length;
  const r=t.reporter||{};
  $('ticket').innerHTML=`<div class="tk-head"><span class="prio ${esc(t.priority)}">${esc(t.priority)}</span><b>${esc(t.id)}</b><span class="mute">${esc(r.name)}, ${esc(r.team)} · ${esc(t.service)}</span><span class="tier">Tier ${esc(t.difficulty||'?')}</span></div><p class="quote">${esc(t.message)}</p>`;
@@ -194,7 +215,7 @@ function end(){
  const w=S.results.slice().sort((a,b)=>(b.hints*2+b.mist)-(a.hints*2+a.mist))[0],clean=S.results.every(r=>!r.hints&&!r.mist);
  $('endsub').textContent=clean?'No hints, no mistakes. The morning shift will never know anything happened.':'Your toughest ticket was '+w.id+' ('+w.svc+'): '+w.hints+' hints and '+w.mist+' wrong fixes.';
  $('endrows').innerHTML='<p class="lbl">Your tickets</p><div class="rows">'+S.results.map(r=>`<div><span><b class="g${r.g}">${r.g}</b> ${esc(r.id)} ${esc(r.svc)}</span><span>${fmt(r.time)} · ${r.pts}</span></div>`).join('')+'</div>';
- try{const b=+localStorage.getItem('oncall-best2')||0;if(S.total>b)localStorage.setItem('oncall-best2',S.total)}catch(e){}best();
+ {const b=+store.get('oncall-best2')||0;if(S.total>b)store.set('oncall-best2',S.total)}best();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;

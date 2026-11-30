@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "storageKey": "oncall.progress.v1",
+  "ranks": [
+    {
+      "id": "tier1",
+      "tier": 1,
+      "name": "Identity Support Analyst",
+      "maxDifficulty": 1,
+      "requirements": {
+        "resolvedPacks": 0
+      },
+      "message": "Welcome to the identity support desk. Start with first-line incidents and check the evidence before making changes."
+    },
+    {
+      "id": "tier2",
+      "tier": 2,
+      "name": "Identity Support Engineer",
+      "maxDifficulty": 2,
+      "requirements": {
+        "resolvedPacksByDifficulty": {
+          "1": 5
+        },
+        "masteredPacksByDifficulty": {
+          "1": 3
+        }
+      },
+      "message": "You've demonstrated sound judgement across first-line identity incidents. You're now cleared to investigate more complex authentication faults."
+    },
+    {
+      "id": "tier3",
+      "tier": 3,
+      "name": "Senior Identity Engineer",
+      "maxDifficulty": 3,
+      "requirements": {
+        "resolvedPacksByDifficulty": {
+          "2": 8
+        },
+        "masteredPacksByDifficulty": {
+          "2": 5
+        }
+      },
+      "message": "Your investigations are consistently evidence-led. Complex identity and infrastructure incidents are now assigned to your queue."
+    },
+    {
+      "id": "incident_lead",
+      "tier": 4,
+      "name": "Identity Incident Lead",
+      "maxDifficulty": 3,
+      "requirements": {
+        "resolvedPacks": 28,
+        "masteredPacksByDifficulty": {
+          "3": 6
+        },
+        "masteredPacksPerFamily": 1
+      },
+      "message": "You've demonstrated competence across the identity estate. You're now the escalation point for major authentication incidents."
+    }
+  ],
+  "progression": {
+    "faultKey": "pack",
+    "ticketKey": "id",
+    "promotionCheck": "shift_end",
+    "demotionEnabled": false,
+    "requirePreviousRank": true,
+    "saveAfterCompletedTicket": true
+  },
+  "mastery": {
+    "requiresCorrectFix": true,
+    "requiresFirstFixCorrect": true,
+    "maxHintsUsed": 1,
+    "requiresCorrectPostmortem": true,
+    "requiresWithinSla": false
+  },
+  "shifts": {
+    "lengths": [
+      3,
+      5,
+      "all"
+    ],
+    "allLabel": "Full unlocked queue",
+    "preferUnresolvedAtHighestDifficulty": true,
+    "preferUnseenTickets": true,
+    "avoidDuplicatePacksInShortShifts": true,
+    "refresherLength": 3
+  },
+  "families": [
+    {
+      "id": "saml",
+      "name": "SAML",
+      "packs": [
+        "case-6e269c",
+        "case-13a5c3"
+      ]
+    },
+    {
+      "id": "oidc",
+      "name": "OIDC & API tokens",
+      "packs": [
+        "case-5a541e",
+        "case-e5db37",
+        "case-c19aec"
+      ]
+    },
+    {
+      "id": "ldap",
+      "name": "LDAP & directory services",
+      "packs": [
+        "case-2dc411"
+      ]
+    },
+    {
+      "id": "radius",
+      "name": "RADIUS",
+      "packs": [
+        "case-b8a405",
+        "case-168c58"
+      ]
+    },
+    {
+      "id": "mfa",
+      "name": "MFA & account security",
+      "packs": [
+        "case-709f7a",
+        "case-8a3d8d",
+        "case-fa6eca"
+      ]
+    },
+    {
+      "id": "browser",
+      "name": "Browser & sessions",
+      "packs": [
+        "case-24ce98",
+        "case-2b199b",
+        "case-5cef42",
+        "case-c4673f"
+      ]
+    },
+    {
+      "id": "reverse_proxy",
+      "name": "Reverse proxy",
+      "packs": [
+        "case-2c3ffc",
+        "case-983c21",
+        "case-e1e875",
+        "case-5b9b04",
+        "case-772e2a",
+        "case-9454ce",
+        "case-b457c2"
+      ]
+    },
+    {
+      "id": "egress_proxy",
+      "name": "Egress proxy",
+      "packs": [
+        "case-e639f0",
+        "case-997329",
+        "case-dc6fed",
+        "case-fd2cde"
+      ]
+    },
+    {
+      "id": "mtls",
+      "name": "Mutual TLS",
+      "packs": [
+        "case-26e28f",
+        "case-35bfcb"
+      ]
+    }
+  ],
+  "weakSpots": {
+    "historyLength": 5,
+    "minimumAttempts": 2,
+    "hintWeights": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "fixWeights": {
+      "correct": 0,
+      "partial": 1,
+      "wrong": 2,
+      "collateral": 3,
+      "trap": 4
+    },
+    "unresolvedWeight": 4,
+    "thresholds": {
+      "developingMin": 1,
+      "needsPracticeMin": 3
+    },
+    "labels": {
+      "unassessed": "Insufficient evidence",
+      "strong": "Strong",
+      "developing": "Developing",
+      "needsPractice": "Needs practice"
+    }
+  },
+  "scoring": {
+    "baseResolution": 1000,
+    "maxTimeBonus": 150,
+    "hintCosts": [
+      50,
+      150,
+      300,
+      600
+    ],
+    "fixCosts": {
+      "correct": 0,
+      "partial": 50,
+      "wrong": 150,
+      "collateral": 300,
+      "trap": 500
+    },
+    "correctPostmortemBonus": 200,
+    "minimumTicketScore": 0,
+    "maximumTicketScore": 1350,
+    "unsafeFixKinds": [
+      "collateral",
+      "trap"
+    ],
+    "unsafeFixRemovesTimeBonus": true,
+    "unsafeFixGradeCap": "B",
+    "gradeThresholds": {
+      "A": 0.85,
+      "B": 0.7,
+      "C": 0.5,
+      "D": 0
+    }
+  },
+  "messages": {
+    "shiftStartTime": "22:00",
+    "shiftEndTime": "06:00",
+    "briefings": [
+      "The evening team has signed off. Several access incidents remain in the queue.",
+      "Night shift is underway. Check the evidence before making changes to live services.",
+      "You're covering the identity estate overnight. Keep fixes targeted and leave a clear handover."
+    ],
+    "supervisorNotes": {
+      "cleanShift": "Good evidence-led investigation. All incidents resolved without unsafe changes.",
+      "unsafeFix": "Review change impact before applying fixes. Restoring access must not compromise security or disrupt other users.",
+      "highHintUse": "Further independent investigation is recommended. Use the available evidence before consulting the runbook.",
+      "slaBreach": "Some incidents exceeded their SLA. Review your diagnostic approach without compromising accuracy.",
+      "unresolved": "Unresolved incidents require further investigation by the incoming team.",
+      "mastery": "Strong diagnostic work. New technical competencies recorded."
+    },
+    "refresher": "Recommended refresher: {family}. Recent investigations required additional assistance or unsuccessful fixes.",
+    "promotionTitle": "Promotion confirmed",
+    "unlockMessage": "{count} additional tickets unlocked.",
+    "promotionProgress": "Next promotion: {rank}.",
+    "maximumRank": "You're the escalation point for the identity estate. Keep your technical skills sharp.",
+    "slaBreached": "SLA breached. Continue investigating and aim for a safe resolution.",
+    "resetConfirmation": "Reset your career progress? This will remove your rank, mastery records and shift history from this browser."
+  }
+}

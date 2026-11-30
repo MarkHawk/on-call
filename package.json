@@ -1,0 +1,12 @@
+{
+  "name": "on-call",
+  "private": true,
+  "description": "Tests for the On Call game",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test -c tests"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
