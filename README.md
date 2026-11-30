@@ -18,4 +18,10 @@ Every tool output in the game is real: it was captured from [identity-lab](https
 python3 tools/build.py tickets/tickets.json ../identity-lab/evidence-packs
 ```
 
+The build exits with status 1 if any check fails, and leaves `docs/index.html` untouched, so it can be used as a check in scripts or CI.
+
+## Publishing
+
+The site is served by GitHub Pages from the `main` branch, `/docs` folder. `docs/.nojekyll` stops GitHub processing the page with Jekyll.
+
 Built with AI-assisted tooling (Claude Code and Claude).
