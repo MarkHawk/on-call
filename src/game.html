@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On Call: identity lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a night-shift support console, terse and a little wry
+   IDEA: a help desk ticket screen on a quiet night, with the lab's real output behind every tool
+   PICTURE: the working game: ticket, ask the user, toolbox, terminal, hints, fixes
+   COLOUR and TYPE: white, ink, line blue; red/amber/green only for status. Figtree 800 + JetBrains Mono for output
+   LAYOUT: stacked on phones; two columns above 900px with the terminal on the right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--panel:light-dark(#f4f5f7,#161a22);--ink:light-dark(#111318,#e9ecf2);--mute:light-dark(#5b6170,#9aa3b5);--line:light-dark(#dde0e6,#2a303c);--blue:light-dark(#0a5cff,#5b93ff);--red:light-dark(#d1221b,#ff6b63);--amber:light-dark(#b37800,#ffc23d);--green:light-dark(#00874c,#3fd38a);--term:light-dark(#111318,#07090d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 48px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px}.mute{color:var(--mute)}.small{font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:8px 14px;text-align:left}
+button:hover{border-color:var(--blue)}button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;text-align:center;padding:10px 22px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 0 16px;border-bottom:3px solid var(--ink);margin-bottom:18px}
+.bar .name{font-weight:800;font-size:20px;margin-right:auto}
+.pill{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.clock{font:600 20px 'JetBrains Mono',monospace;white-space:nowrap}.clock.late{color:var(--red)}.clock.low{color:var(--amber)}
+.game{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.game{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"ticket term" "ask term" "tools term" "hints fixes"}
+ #ticket{grid-area:ticket}#ask{grid-area:ask}#tools{grid-area:tools}#termbox{grid-area:term}#hints{grid-area:hints}#fixes{grid-area:fixes}}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+.tk-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:14px}
+.prio{font-weight:800;color:#fff;background:var(--red);border-radius:6px;padding:1px 8px}.prio.P2{background:var(--amber);color:#111}.prio.P3{background:var(--blue)}
+.tier{font-size:13px;color:var(--mute)}
+.quote{font-size:18px;line-height:1.45;margin:0;white-space:pre-wrap}
+.lbl{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 10px}
+.qa{display:grid;gap:8px}.qa .a{font-size:15px;background:var(--bg);border-radius:10px;padding:8px 12px;margin:-2px 0 4px}
+details.grp{background:var(--panel);border-radius:12px;margin-bottom:8px}
+details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;list-style-position:inside}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px 12px}
+.tool{font-size:14px;padding:8px 10px}.tool.used{border-color:var(--blue)}.tool.used::after{content:" \2713";color:var(--blue)}
+
+.term{background:var(--term);color:#dfe5ee;border-radius:14px;padding:14px 16px;font:12.5px/1.6 'JetBrains Mono',monospace;min-height:300px;max-height:620px;overflow:auto}
+@media(min-width:900px){.term{min-height:560px}}
+.term .blk{margin-bottom:14px}.term .cmd{color:#8fb4ff;overflow-wrap:anywhere}.term .t{font-weight:600;color:#fff}
+.term .error{color:#ff7b73}.term .warning{color:#ffc857}.term .dim{color:#8a93a6}
+.term div{white-space:pre-wrap;overflow-wrap:anywhere}
+.cmp{font:12px Figtree,sans-serif;min-height:30px;padding:3px 10px;margin:4px 0;background:transparent;color:#8fb4ff;border-color:#3a4256}
+@media(min-width:900px){.back{display:none}}
+.hl{border-left:3px solid #56dc97;padding-left:8px}
+.hints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.hint{font-size:14px;text-align:center}.hint.taken{border-color:var(--amber);color:var(--amber);font-weight:600}
+.hint-list{margin:0;padding-left:20px;font-size:15px}.hint-list li{margin-bottom:6px}
+.fixes{display:grid;gap:8px}.fix.no{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.msg{border-left:4px solid var(--ink);padding:8px 12px;margin:12px 0 0;background:var(--bg);border-radius:0 8px 8px 0;font-size:15px}
+.msg.bad{border-color:var(--red)}.msg.warn{border-color:var(--amber)}.msg.ok{border-color:var(--green)}
+.grade{font-size:56px;font-weight:800;line-height:1}.gA{color:var(--green)}.gB{color:var(--blue)}.gC{color:var(--amber)}.gD{color:var(--red)}
+.rows{display:grid;gap:4px;margin:12px 0;font-size:15px}
+.rows div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}
+.rows span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev{font:12px/1.5 'JetBrains Mono',monospace;background:var(--term);color:#dfe5ee;border-radius:8px;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere}
+.intro{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.intro{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}}
+.how{list-style:none;padding:0;margin:0;display:grid;gap:10px}.how li{background:var(--panel);border-radius:10px;padding:10px 14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.opt.on{border-color:var(--blue);color:var(--blue);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .5s}@keyframes fl{from{background:var(--amber)}to{background:var(--panel)}}}
+.term,.term *,.ev{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="start">
+ <div class="bar"><span class="name">On call</span><span class="pill" style="color:var(--blue)">Play-test</span></div>
+ <div class="intro">
+  <div>
+   <h1>It's 02:00 and you're the only one on call</h1>
+   <p style="font-size:18px">Tickets are waiting at Northgate Supplies. Users are vague, the clock is running, and something in the identity stack is broken. Every tool shows real output captured from the lab while it was broken.</p>
+   <div class="opts" role="group" aria-label="Shift length"><button class="opt on" data-len="3">3 tickets</button><button class="opt" data-len="5">5 tickets</button><button class="opt" data-len="all">Every ticket</button></div>
+   <button class="primary" id="go">Start the shift</button>
+   <p class="note" id="best"></p>
+  </div>
+  <ul class="how">
+   <li><b>Ask the user.</b> Good questions are free and often save time.</li>
+   <li><b>Investigate.</b> Tools are free. Each one can show a healthy lab's output for comparison.</li>
+   <li><b>Hints cost points.</b> The last rung gives the answer but caps you at a C.</li>
+   <li><b>Fix it properly.</b> Wrong fixes cost points, and fixes that weaken security get reopened.</li>
+  </ul>
+ </div>
+</section>
+<section id="play" hidden>
+ <div class="bar"><span class="name">On call · <span id="tkno"></span></span><span class="small mute">Score <b id="score" style="color:var(--ink)">0</b></span><span class="clock" id="clock">3:00</span></div>
+ <div class="game">
+  <div class="card" id="ticket"></div>
+  <div class="card" id="ask"><p class="lbl">Ask the user</p><div class="qa" id="qa"></div></div>
+  <div id="tools"><p class="lbl">Toolbox</p><div id="groups"></div></div>
+  <div id="termbox"><p class="lbl">Output</p><div class="term" id="term" aria-live="polite"></div></div>
+  <div class="card" id="hints"><p class="lbl">Hints</p><div class="hints" id="hintbtns"></div><ol class="hint-list" id="hintlist"></ol></div>
+  <div class="card" id="fixes"></div>
+ </div>
+ <p class="note">Tool output is real, captured from identity-lab and redacted. Names and addresses are placeholders. Ticket text is written for the game.</p>
+</section>
+<section id="end" hidden>
+ <div class="bar"><span class="name">Shift over</span></div>
+ <div class="intro"><div><h1 id="endtitle"></h1><p id="endsub" style="font-size:18px"></p><button class="primary" id="again">Play again</button></div><div class="card" id="endrows"></div></div>
+</section>
+</div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const GROUPS=[
+ ['From the user',['user-report','browser-har','browser-cookies','browser-console']],
+ ['Identity provider',['keycloak-events','logs-keycloak','token','trusted-keys','recent-changes']],
+ ['Directory and RADIUS',['ldap-user','logs-ldap','radius-test','logs-radius']],
+ ['Network and platform',['logs-proxy','logs-squid','compose-ps','clock']],
+ ['Applications',['logs-saml-sp','logs-saml-sp-proxied','logs-oidc-rp','logs-oidc-rp-proxied','logs-oidc-rp-egress','logs-oidc-rp-edge','logs-api']]];
+const HCOST=[50,150,300,600],PEN={wrong:150,collateral:250,trap:300,partial:100};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{const a=Math.abs(s);return(s<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S,timer,LEN='3';
+const tool=(pack,id)=>(D.packs[pack]||{tools:[]}).tools.find(t=>t.tool===id);
+function best(){let b=null;try{b=localStorage.getItem('oncall-best2')}catch(e){}$('best').textContent=b?'Your best shift: '+b+' points':''}
+best();
+function deal(){
+ const byPack={};for(const t of shuffle(D.tickets))(byPack[t.pack]=byPack[t.pack]||[]).push(t);
+ let picks=shuffle(Object.values(byPack).map(v=>v[0]));
+ if(LEN==='all')picks=shuffle(D.tickets);else picks=picks.slice(0,+LEN);
+ return picks;
+}
+function start(){S={list:deal(),i:0,total:0,results:[]};$('start').hidden=true;$('end').hidden=true;$('play').hidden=false;load();scrollTo(0,0)}
+function load(){
+ const t=S.list[S.i];Object.assign(S,{el:0,hints:0,pen:0,mist:[],done:false,asked:0,sla:t.sla_seconds||180});
+ $('tkno').textContent='ticket '+(S.i+1)+' of '+S.list.length;
+ const r=t.reporter||{};
+ $('ticket').innerHTML=`<div class="tk-head"><span class="prio ${esc(t.priority)}">${esc(t.priority)}</span><b>${esc(t.id)}</b><span class="mute">${esc(r.name)}, ${esc(r.team)} · ${esc(t.service)}</span><span class="tier">Tier ${esc(t.difficulty||'?')}</span></div><p class="quote">${esc(t.message)}</p>`;
+ $('qa').innerHTML=(t.ask_user||[]).map((q,k)=>`<button data-q="${k}">${esc(q.question)}</button><div class="a" id="a${k}" hidden></div>`).join('')||'<p class="mute small">Nothing to ask on this one.</p>';
+ $('groups').innerHTML=GROUPS.map(([g,ids],k)=>`<details class="grp" ${k<2?'open':''}><summary>${esc(g)}</summary><div class="tools">${ids.map(id=>{const x=tool(t.pack,id);return x?`<button class="tool" data-tool="${esc(id)}">${esc(x.title)}</button>`:''}).join('')}</div></details>`).join('');
+ $('term').innerHTML='<div class="dim">Ticket '+esc(t.id)+' assigned to you. Ask the user something, or pick a tool.</div>';
+ hints();fixes();$('score').textContent=S.total;tick();clearInterval(timer);timer=setInterval(()=>{if(!S.done){S.el++;tick()}},1000);
+}
+function tick(){const r=S.sla-S.el,c=$('clock');c.textContent=fmt(r);c.className='clock'+(r<0?' late':r<45?' low':'')}
+const sev=l=>/\[(error|crit|alert|emerg)\]/.test(l.text)?'error':/\[warn\]/.test(l.text)&&l.severity==='normal'?'warning':l.severity;
+function lines(x){return x.lines.map(l=>`<div class="${esc(sev(l))}">${esc(l.text)}</div>`).join('')+(x.omitted?`<div class="dim">(${x.omitted} more lines not shown)</div>`:'')}
+function run(id,healthy){
+ const t=S.list[S.i],x=healthy?tool('healthy',id):tool(t.pack,id);if(!x)return;
+ const term=$('term'),bid='b'+Date.now();
+ if(healthy&&(!x.lines.length||x.lines.every(l=>/^\(nothing logged/.test(l.text)))){term.insertAdjacentHTML('beforeend',`<div class="blk hl" id="${bid}"><div class="t">${esc(x.title)} on a healthy lab</div><div class="dim">No traffic used this route in the healthy capture, so there's nothing to compare. Silence here doesn't mean a healthy app logs nothing.</div></div>`);const el=document.getElementById(bid);term.scrollTop=el.offsetTop-term.offsetTop;return}
+ term.insertAdjacentHTML('beforeend',`<div class="blk${healthy?' hl':''}" id="${bid}"><div class="t">${esc(healthy?x.title+' on a healthy lab':x.title)}</div><div class="cmd">$ ${esc(x.command)}</div>${lines(x)}${healthy?'':`<button class="cmp" data-cmp="${esc(id)}">Compare with a healthy lab</button>`}<button class="cmp back" data-back="1">Back to the toolbox</button></div>`);
+ const el=document.getElementById(bid);term.scrollTop=el.offsetTop-term.offsetTop;
+ if(!healthy)document.querySelector(`[data-tool="${CSS.escape(id)}"]`)?.classList.add('used');
+ if(innerWidth<900)term.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function hints(){
+ const t=S.list[S.i],n=['Nudge','Pointer','Runbook','Walkthrough'];
+ $('hintbtns').innerHTML=n.map((x,k)=>`<button class="hint ${k<S.hints?'taken':''}" data-hint="${k}" ${k!==S.hints||S.done?'disabled':''}>${x} −${HCOST[k]}</button>`).join('');
+ const ids=(D.packs[t.pack]||{tools:[]}).tools.map(x=>[x.tool,x.title]).sort((a,b)=>b[0].length-a[0].length);
+ const named=h=>ids.reduce((s,[id,title])=>s.replace(new RegExp('(^|[^\\w-])'+id.replace(/[-]/g,'\\-')+'(?![\\w-])','g'),'$1'+title),h);
+ $('hintlist').innerHTML=(t.hints||[]).slice(0,S.hints).map(h=>`<li>${esc(named(h))}</li>`).join('');
+}
+function fixes(msg){
+ const t=S.list[S.i];
+ if(!S.order)S.order={};if(!S.order[t.id])S.order[t.id]=shuffle(t.fixes.map((_,k)=>k));
+ $('fixes').innerHTML='<p class="lbl">Apply a fix</p><div class="fixes">'+S.order[t.id].map(k=>`<button class="fix ${S.mist.includes(k)?'no':''}" data-fix="${k}" ${S.mist.includes(k)?'disabled':''}>${esc(t.fixes[k].label)}</button>`).join('')+'</div>'+(msg||'');
+}
+function fix(k){
+ const t=S.list[S.i],f=t.fixes[k];
+ if(f.kind==='correct'||f.kind==='partial'){if(f.kind==='partial')S.pen+=PEN.partial;S.done=true;S.fk=f;hints();post();return}
+ S.pen+=PEN[f.kind]||150;S.mist.push(k);
+ const lead={wrong:"Didn't work.",collateral:'Collateral damage.',trap:'Reopened.'}[f.kind]||"Didn't work.";
+ fixes(`<p class="msg ${f.kind==='wrong'?'warn':'bad'}"><b>${lead}</b> ${esc(f.outcome)} <span class="mute">(−${PEN[f.kind]||150})</span></p>`);
+ const el=$('fixes');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+}
+function post(){
+ const t=S.list[S.i],p=t.postmortem;
+ $('fixes').innerHTML=`<p class="msg ${S.fk.kind==='correct'?'ok':'warn'}"><b>${S.fk.kind==='correct'?'Resolved.':'Resolved, with a catch.'}</b> ${esc(S.fk.outcome)}${S.fk.kind==='partial'?' <span class="mute">(−100)</span>':''}</p><p class="lbl" style="margin-top:16px">Postmortem: ${esc(p.question)} (+100 if right)</p><div class="fixes">`+p.options.map((o,k)=>`<button data-rc="${k}">${esc(o)}</button>`).join('')+'</div>';
+}
+function finish(k){
+ const t=S.list[S.i],p=t.postmortem,ok=k===p.answer,rem=S.sla-S.el,ans=D.answers[t.pack]||{};
+ const bonus=rem>0?Math.round(rem*300/S.sla):0,late=rem<0?200:0,hc=HCOST.slice(0,S.hints).reduce((a,b)=>a+b,0);
+ const pts=Math.max(0,1000+bonus-late-hc-S.pen+(ok?100:0));let g=pts>=1100?'A':pts>=900?'B':pts>=650?'C':'D';if(S.hints===4&&(g==='A'||g==='B'))g='C';
+ S.total+=pts;$('score').textContent=S.total;S.results.push({id:t.id,svc:t.service,pts,g,hints:S.hints,mist:S.mist.length,time:S.el,ticket:t});
+ const row=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`,last=S.i===S.list.length-1;
+ $('fixes').innerHTML=`<p class="lbl">${ok?'Postmortem correct.':'Postmortem missed: '+esc(p.options[p.answer])+'.'}</p><div style="display:flex;align-items:center;gap:18px"><span class="grade g${g}">${g}</span><span style="font-size:24px;font-weight:800">${pts} points</span></div><div class="rows">${row('Base',1000)}${row('Time bonus ('+fmt(Math.max(rem,0))+' left)','+'+bonus)}${late?row('SLA breached','−200'):''}${row('Hints ('+S.hints+')',hc?'−'+hc:'0')}${row('Fix mistakes',S.pen?'−'+S.pen:'0')}${row('Postmortem',ok?'+100':'0')}</div><p class="lbl">The lines that cracked it</p>${(t.evidence||[]).map(e=>`<div class="ev"><b>${esc((tool(t.pack,e.tool)||{}).title||e.tool)}</b><br>${esc(e.text)}</div>`).join('')}${ans.summary?`<p class="small" style="margin-top:10px"><b>What was broken:</b> ${esc(ans.summary)}. <a href="https://github.com/MarkHawk/identity-lab/blob/main/${esc(ans.runbook)}">Read the runbook</a></p>`:''}<button class="primary" id="next" style="margin-top:10px">${last?'End the shift':'Next ticket'}</button>`;
+ $('next').focus();
+}
+function end(){
+ clearInterval(timer);$('play').hidden=true;$('end').hidden=false;scrollTo(0,0);
+ $('endtitle').textContent=S.total+' points';
+ const w=S.results.slice().sort((a,b)=>(b.hints*2+b.mist)-(a.hints*2+a.mist))[0],clean=S.results.every(r=>!r.hints&&!r.mist);
+ $('endsub').textContent=clean?'No hints, no mistakes. The morning shift will never know anything happened.':'Your toughest ticket was '+w.id+' ('+w.svc+'): '+w.hints+' hints and '+w.mist+' wrong fixes.';
+ $('endrows').innerHTML='<p class="lbl">Your tickets</p><div class="rows">'+S.results.map(r=>`<div><span><b class="g${r.g}">${r.g}</b> ${esc(r.id)} ${esc(r.svc)}</span><span>${fmt(r.time)} · ${r.pts}</span></div>`).join('')+'</div>';
+ try{const b=+localStorage.getItem('oncall-best2')||0;if(S.total>b)localStorage.setItem('oncall-best2',S.total)}catch(e){}best();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.len){LEN=b.dataset.len;document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b));return}
+ if(b.id==='go'||b.id==='again')return start();
+ if(b.id==='next'){if(S.i<S.list.length-1){S.i++;load();scrollTo({top:0,behavior:'smooth'})}else end();return}
+ if(S&&S.done&&!b.dataset.rc)return;
+ if(b.dataset.q){const t=S.list[S.i],q=t.ask_user[+b.dataset.q],a=$('a'+b.dataset.q);a.textContent=(t.reporter&&t.reporter.name?t.reporter.name+': ':'')+q.answer;a.hidden=false;b.disabled=true;return}
+ if(b.dataset.back){$('tools').scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.tool)return run(b.dataset.tool,false);
+ if(b.dataset.cmp){b.remove();return run(b.dataset.cmp,true)}
+ if(b.dataset.hint){S.hints++;hints();return}
+ if(b.dataset.fix)return fix(+b.dataset.fix);
+ if(b.dataset.rc)return finish(+b.dataset.rc);
+});
+}
+</script>
+</body>
+</html>
