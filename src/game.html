@@ -26,6 +26,8 @@ button[disabled]{opacity:.45;cursor:default}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 0 16px;border-bottom:3px solid var(--ink);margin-bottom:18px}
 .bar .name{font-weight:800;font-size:20px;margin-right:auto}
 .pill{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.promo{margin:0 0 16px;border-left:4px solid var(--green)}
+.endbtn{min-height:36px;padding:4px 12px;font-size:14px;text-align:center}
 .clock{font:600 20px 'JetBrains Mono',monospace;white-space:nowrap}.clock.late{color:var(--red)}.clock.low{color:var(--amber)}
 .game{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.game{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"ticket term" "ask term" "tools term" "hints fixes"}
@@ -93,7 +95,7 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
  </div>
 </section>
 <section id="play" hidden>
- <div class="bar"><span class="name">On call · <span id="tkno"></span></span><span class="small mute">Score <b id="score" style="color:var(--ink)">0</b></span><span class="clock" id="clock">3:00</span></div>
+ <div class="bar"><span class="name">On call · <span id="tkno"></span></span><span class="small mute">Score <b id="score" style="color:var(--ink)">0</b></span><span class="clock" id="clock">3:00</span><button id="endshift" class="endbtn">End shift</button></div>
  <div class="game">
   <div class="card" id="ticket"></div>
   <div class="card" id="ask"><p class="lbl">Ask the user</p><div class="qa" id="qa"></div></div>
@@ -106,7 +108,7 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
 </section>
 <section id="end" hidden>
  <div class="bar"><span class="name">Shift over</span></div>
- <div class="intro"><div><h1 id="endtitle"></h1><p id="endsub" style="font-size:18px"></p><button class="primary" id="again">Play again</button></div><div class="card" id="endrows"></div></div>
+ <div class="intro"><div><h1 id="endtitle"></h1><p id="endsub" style="font-size:18px"></p><div id="promo"></div><button class="primary" id="again">Back to the desk</button></div><div class="card" id="endrows"></div></div>
 </section>
 </div>
 <script type="application/json" id="data">__DATA__</script>
@@ -168,6 +170,14 @@ function requirements(r){
  return out;
 }
 const nextRank=()=>C.ranks[rankIndex()+1];
+const meets=r=>requirements(r).every(x=>x.have>=x.need);
+// Checked at shift end only. One rank at a time (each needs the one before); never demotes.
+function promote(){
+ const gained=[];let i=rankIndex();
+ while(i+1<C.ranks.length&&meets(C.ranks[i+1])){i++;gained.push(C.ranks[i])}
+ if(gained.length)P.highestRank=C.ranks[i].id;
+ return gained;
+}
 // Deal a shift from unlocked tickets. Short shifts: unresolved faults at the highest unlocked difficulty first,
 // then other unresolved faults, then unseen tickets; one ticket per pack; random tie-break.
 function deal(len,family){
@@ -282,8 +292,15 @@ function escalate(){
  $('next').focus();
 }
 const evidence=t=>(t.evidence||[]).map(e=>`<div class="ev"><b>${esc((tool(t.pack,e.tool)||{}).title||e.tool)}</b><br>${esc(e.text)}</div>`).join('');
+function home(){$('play').hidden=true;$('end').hidden=true;$('start').hidden=false;queueInfo();best();scrollTo(0,0)}
+// End of shift, whether the queue is done or the player pressed End shift. An unfinished ticket is discarded.
 function end(){
- clearInterval(timer);$('play').hidden=true;$('end').hidden=false;scrollTo(0,0);
+ clearInterval(timer);
+ if(!S.results.length)return home();
+ const from=rank(),gained=promote();P.shiftsCompleted++;save();
+ S.promoted=gained.length?{rank:rank(),unlocked:unlocked().length-unlockedAt(from).length}:null;
+ $('play').hidden=true;$('end').hidden=false;scrollTo(0,0);
+ $('promo').innerHTML=S.promoted?`<div class="card promo" id="promotion"><p class="lbl">${esc(C.messages.promotionTitle)}</p><p><b>${esc(S.promoted.rank.name)}</b></p><p>${esc(S.promoted.rank.message)}</p>${S.promoted.unlocked?`<p>${esc(C.messages.unlockMessage.replace('{count}',S.promoted.unlocked))}</p>`:''}</div>`:'';
  $('endtitle').textContent=S.total+' points';
  const w=S.results.slice().sort((a,b)=>(b.hints*2+b.mist)-(a.hints*2+a.mist))[0],clean=S.results.every(r=>!r.hints&&!r.mist);
  $('endsub').textContent=clean?'No hints, no mistakes. The morning shift will never know anything happened.':'Your toughest ticket was '+w.id+' ('+w.svc+'): '+w.hints+' hints and '+w.mist+' wrong fixes.';
@@ -293,7 +310,9 @@ function end(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.len){LEN=b.dataset.len;document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b));return}
- if(b.id==='go'||b.id==='again')return start();
+ if(b.id==='go')return start();
+ if(b.id==='again')return home();
+ if(b.id==='endshift')return end();
  if(b.id==='next'){if(S.i<S.list.length-1){S.i++;load();scrollTo({top:0,behavior:'smooth'})}else end();return}
  if(S&&S.done&&!b.dataset.rc)return;
  if(b.dataset.q){const t=S.list[S.i],q=t.ask_user[+b.dataset.q],a=$('a'+b.dataset.q);a.textContent=(t.reporter&&t.reporter.name?t.reporter.name+': ':'')+q.answer;a.hidden=false;b.disabled=true;return}
