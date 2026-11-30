@@ -78,7 +78,8 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
   <div>
    <h1>It's 02:00 and you're the only one on call</h1>
    <p style="font-size:18px">Tickets are waiting at Northgate Supplies. Users are vague, the clock is running, and something in the identity stack is broken. Every tool shows real output captured from the lab while it was broken.</p>
-   <div class="opts" role="group" aria-label="Shift length"><button class="opt on" data-len="3">3 tickets</button><button class="opt" data-len="5">5 tickets</button><button class="opt" data-len="all">Every ticket</button></div>
+   <div class="opts" role="group" aria-label="Shift length"><button class="opt on" data-len="3">3 tickets</button><button class="opt" data-len="5">5 tickets</button><button class="opt" data-len="all" id="alllabel">Full unlocked queue</button></div>
+   <p class="small mute" id="queue"></p>
    <button class="primary" id="go">Start the shift</button>
    <p class="note" id="best"></p>
    <p class="note" id="nosave" hidden>Progress won't be saved in this browser: storage is unavailable, so it's kept only until you close this page.</p>
@@ -144,21 +145,60 @@ function loadProgress(){
 }
 function save(){store.set(C.storageKey,JSON.stringify(P));$('nosave').hidden=store.ok}
 let P=loadProgress();save();
+// Ranks, unlocks and pack (fault) counts. Distinct faults are counted by pack, separately per difficulty.
+const FAMILY={};for(const f of C.families)for(const p of f.packs)FAMILY[p]=f.id;
+const rankIndex=()=>Math.max(0,C.ranks.findIndex(r=>r.id===P.highestRank));
+const rank=()=>C.ranks[rankIndex()];
+const unlockedAt=r=>D.tickets.filter(t=>t.difficulty<=r.maxDifficulty);
+const unlocked=()=>unlockedAt(rank());
+function packCounts(){
+ const c={resolved:new Set,mastered:new Set,resolvedAt:{1:new Set,2:new Set,3:new Set},masteredAt:{1:new Set,2:new Set,3:new Set}};
+ for(const t of D.tickets){const st=P.ticketStats[t.id];if(!st)continue;
+  if(st.resolved){c.resolved.add(t.pack);c.resolvedAt[t.difficulty].add(t.pack)}
+  if(st.mastered){c.mastered.add(t.pack);c.masteredAt[t.difficulty].add(t.pack)}}
+ return c;
+}
+// Requirements for a rank as rows of {label, have, need}.
+function requirements(r){
+ const q=r.requirements,c=packCounts(),out=[];
+ if(q.resolvedPacks)out.push({label:'Distinct faults resolved',have:c.resolved.size,need:q.resolvedPacks});
+ for(const[d,n]of Object.entries(q.resolvedPacksByDifficulty||{}))out.push({label:'Distinct difficulty-'+d+' faults resolved',have:c.resolvedAt[d].size,need:n});
+ for(const[d,n]of Object.entries(q.masteredPacksByDifficulty||{}))out.push({label:'Difficulty-'+d+' faults mastered',have:c.masteredAt[d].size,need:n});
+ if(q.masteredPacksPerFamily){const n=q.masteredPacksPerFamily;out.push({label:'Families with '+n+' or more faults mastered',have:C.families.filter(f=>f.packs.filter(p=>c.mastered.has(p)).length>=n).length,need:C.families.length})}
+ return out;
+}
+const nextRank=()=>C.ranks[rankIndex()+1];
+// Deal a shift from unlocked tickets. Short shifts: unresolved faults at the highest unlocked difficulty first,
+// then other unresolved faults, then unseen tickets; one ticket per pack; random tie-break.
+function deal(len,family){
+ let pool=unlocked();if(family)pool=pool.filter(t=>FAMILY[t.pack]===family);
+ const forced=new URLSearchParams(location.search).get('deal');// test hook: ?deal=T-001,T-002 (still limited to unlocked tickets)
+ if(forced){const ids=forced.split(',');return ids.map(id=>pool.find(t=>t.id===id)).filter(Boolean)}
+ if(len==='all')return shuffle(pool);
+ const n=family?C.shifts.refresherLength:+len,top=rank().maxDifficulty,c=packCounts(),sh=C.shifts;
+ const key=t=>{const open=!c.resolvedAt[t.difficulty].has(t.pack),seen=(P.ticketStats[t.id]||{}).attempts>0;
+  return[sh.preferUnresolvedAtHighestDifficulty&&open&&t.difficulty===top?0:1,open?0:1,sh.preferUnseenTickets&&!seen?0:1]};
+ const ranked=shuffle(pool).map(t=>[key(t),t]).sort((a,b)=>a[0][0]-b[0][0]||a[0][1]-b[0][1]||a[0][2]-b[0][2]).map(x=>x[1]);
+ const picks=[],packs=new Set;
+ for(const t of ranked){if(picks.length>=n)break;if(sh.avoidDuplicatePacksInShortShifts&&packs.has(t.pack))continue;picks.push(t);packs.add(t.pack)}
+ return picks;
+}
+function queueInfo(){
+ const u=unlocked().length,locked=D.tickets.length-u,nr=nextRank();
+ $('alllabel').textContent=C.shifts.allLabel+' ('+u+')';
+ $('queue').textContent=u+' tickets unlocked'+(locked?', '+locked+' locked until promotion.':'. Every ticket is unlocked.')+
+  (nr?' '+C.messages.promotionProgress.replace('{rank}',nr.name)+' '+requirements(nr).map(x=>x.label+' '+Math.min(x.have,x.need)+'/'+x.need).join(', ')+'.':'');
+}
+queueInfo();
 const tool=(pack,id)=>(D.packs[pack]||{tools:[]}).tools.find(t=>t.tool===id);
 function best(){let b=null;b=store.get('oncall-best2');$('best').textContent=b?'Your best shift: '+b+' points':''}
 best();
-function deal(){
- const byPack={};for(const t of shuffle(D.tickets))(byPack[t.pack]=byPack[t.pack]||[]).push(t);
- let picks=shuffle(Object.values(byPack).map(v=>v[0]));
- if(LEN==='all')picks=shuffle(D.tickets);else picks=picks.slice(0,+LEN);
- return picks;
-}
-function start(){S={list:deal(),i:0,total:0,results:[]};$('start').hidden=true;$('end').hidden=true;$('play').hidden=false;load();scrollTo(0,0)}
+function start(){const list=deal(LEN);if(!list.length)return;S={list,i:0,total:0,results:[]};$('start').hidden=true;$('end').hidden=true;$('play').hidden=false;load();scrollTo(0,0)}
 function load(){
  const t=S.list[S.i];$('play').dataset.ticket=t.id;Object.assign(S,{el:0,hints:0,pen:0,mist:[],done:false,asked:0,sla:t.sla_seconds||180});
  $('tkno').textContent='ticket '+(S.i+1)+' of '+S.list.length;
  const r=t.reporter||{};
- $('ticket').innerHTML=`<div class="tk-head"><span class="prio ${esc(t.priority)}">${esc(t.priority)}</span><b>${esc(t.id)}</b><span class="mute">${esc(r.name)}, ${esc(r.team)} · ${esc(t.service)}</span><span class="tier">Tier ${esc(t.difficulty||'?')}</span></div><p class="quote">${esc(t.message)}</p>`;
+ $('ticket').innerHTML=`<div class="tk-head"><span class="prio ${esc(t.priority)}">${esc(t.priority)}</span><b>${esc(t.id)}</b><span class="mute">${esc(r.name)}, ${esc(r.team)} · ${esc(t.service)}</span><span class="tier">Difficulty ${esc(t.difficulty||'?')}</span></div><p class="quote">${esc(t.message)}</p>`;
  $('qa').innerHTML=(t.ask_user||[]).map((q,k)=>`<button data-q="${k}">${esc(q.question)}</button><div class="a" id="a${k}" hidden></div>`).join('')||'<p class="mute small">Nothing to ask on this one.</p>';
  $('groups').innerHTML=GROUPS.map(([g,ids],k)=>`<details class="grp" ${k<2?'open':''}><summary>${esc(g)}</summary><div class="tools">${ids.map(id=>{const x=tool(t.pack,id);return x?`<button class="tool" data-tool="${esc(id)}">${esc(x.title)}</button>`:''}).join('')}</div></details>`).join('');
  $('term').innerHTML='<div class="dim">Ticket '+esc(t.id)+' assigned to you. Ask the user something, or pick a tool.</div>';
