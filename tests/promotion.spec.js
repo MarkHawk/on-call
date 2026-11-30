@@ -66,14 +66,15 @@ test('repeating an easy fault cannot farm a promotion', async ({ page }) => {
   await expect(page.locator('#promotion')).toHaveCount(0);
   expect((await stored(page)).highestRank).toBe('tier1');
   await page.click('#again');
-  await expect(page.locator('#queue')).toContainText('Distinct difficulty-1 faults resolved 4/5');
+  await expect(page.locator('#career .req').nth(0)).toHaveText('Distinct difficulty-1 faults resolved4/5');
 });
 
 test('duplicate variants count once per applicable difficulty', async ({ page }) => {
   // case-5cef42 has T-009 at difficulty 1 and T-010 at difficulty 2.
   await shift(page, ['T-009', 'T-010', 'T-008'], progress({ rank: 'tier2' }), [{}, {}, {}]);
   await page.click('#again');
-  await expect(page.locator('#queue')).toContainText('Distinct difficulty-2 faults resolved 1/8, Difficulty-2 faults mastered 1/5');
+  await expect(page.locator('#career .req').nth(0)).toHaveText('Distinct difficulty-2 faults resolved1/8');
+  await expect(page.locator('#career .req').nth(1)).toHaveText('Difficulty-2 faults mastered1/5');
   // T-009 and T-010 are one fault, counted once at difficulty 1 and once at difficulty 2.
   const p = await stored(page);
   expect(Object.keys(p.ticketStats).sort()).toEqual(['T-008', 'T-009', 'T-010']);
@@ -96,7 +97,7 @@ test('Incident Lead needs a mastered fault in every family', async ({ page }) =>
   await shift(page, ['T-005'], saved, [{ hints: 2 }]);
   expect((await stored(page)).highestRank).toBe('tier3');
   await page.click('#again');
-  await expect(page.locator('#queue')).toContainText('Families with 1 or more faults mastered 8/9');
+  await expect(page.locator('#career .req').nth(2)).toHaveText('Families with 1 or more faults mastered8/9');
   await startShift(page, '3');
   await play(page);
   await page.click('#next');

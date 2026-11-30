@@ -69,10 +69,21 @@ async function play(page, { hints = 0, mistakes = [], end = 'correct', pm = true
   return t;
 }
 
-/** Fail if the page scrolls sideways (phone-width check). */
+/** Fail if the page scrolls sideways or any visible element pokes past the viewport or its card (phone-width check). */
 async function noOverflow(page) {
-  const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  const [sw, cw, wide] = await page.evaluate(() => {
+    const cw = document.documentElement.clientWidth;
+    const wide = [...document.querySelectorAll('body *')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      const card = el.parentElement && el.parentElement.closest('.card');
+      const limit = card ? card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight) : cw;
+      const spills = el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'visible';
+      return r.width > 0 && (r.right > limit + 1 || spills) && !el.closest('[hidden]');
+    }).map((el) => el.tagName + (el.id ? '#' + el.id : '') + '.' + el.className + ': ' + (el.textContent || '').slice(0, 40));
+    return [document.documentElement.scrollWidth, cw, wide];
+  });
   expect(sw, 'page wider than the viewport').toBeLessThanOrEqual(cw);
+  expect(wide, 'elements past the right edge of the page or their card').toEqual([]);
 }
 
 module.exports = { ROOT, URL, TICKETS, CONFIG, BY_ID, KEY, progress, open, stored, startShift, currentId, play, noOverflow };

@@ -49,8 +49,9 @@ test('locked tickets cannot be forced into a shift', async ({ page }) => {
 
 test('the next promotion and its requirements are shown', async ({ page }) => {
   await open(page, { saved: progress({ resolved: ['T-007', 'T-008', 'T-009'], mastered: ['T-011'] }) });
-  await expect(page.locator('#queue')).toContainText('Next promotion: Identity Support Engineer.');
-  await expect(page.locator('#queue')).toContainText('Distinct difficulty-1 faults resolved 3/5, Difficulty-1 faults mastered 1/3');
+  await expect(page.locator('#career')).toContainText('Next promotion: Identity Support Engineer.');
+  await expect(page.locator('#career .req').nth(0)).toHaveText('Distinct difficulty-1 faults resolved3/5');
+  await expect(page.locator('#career .req').nth(1)).toHaveText('Difficulty-1 faults mastered1/3');
 });
 
 test('short shifts prefer unresolved faults at the top difficulty and never repeat a pack', async ({ page }) => {

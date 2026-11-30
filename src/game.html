@@ -67,6 +67,14 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
 @media(min-width:900px){.intro{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}}
 .how{list-style:none;padding:0;margin:0;display:grid;gap:10px}.how li{background:var(--panel);border-radius:10px;padding:10px 14px}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.opt.on{border-color:var(--blue);color:var(--blue);font-weight:600}
+.career{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:28px}
+@media(min-width:900px){.career{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.career h2{font-size:22px;margin:0 0 4px}
+.req{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;font-size:15px;margin:10px 0}
+.req meter{grid-column:1/-1;width:100%;height:8px;margin-bottom:6px}
+.fam{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.lv{font-weight:600;text-align:right}.lv.strong{color:var(--green)}.lv.developing{color:var(--blue)}.lv.needsPractice{color:var(--red)}.lv.unassessed{color:var(--mute);font-weight:400}
+.linkbtn{border:0;background:none;padding:8px 0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 .note{font-size:13px;color:var(--mute);margin-top:14px}
 @media(prefers-reduced-motion:no-preference){.flash{animation:fl .5s}@keyframes fl{from{background:var(--amber)}to{background:var(--panel)}}}
 .term,.term *,.ev{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
@@ -92,6 +100,10 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
    <li><b>Hints cost points.</b> The last rung gives the answer but caps you at a C.</li>
    <li><b>Fix it properly.</b> Wrong fixes cost points, and fixes that weaken security get reopened.</li>
   </ul>
+ </div>
+ <div class="career">
+  <div class="card" id="career"></div>
+  <div class="card" id="weak"></div>
  </div>
 </section>
 <section id="play" hidden>
@@ -184,7 +196,7 @@ function deal(len,family){
  let pool=unlocked();if(family)pool=pool.filter(t=>FAMILY[t.pack]===family);
  const forced=new URLSearchParams(location.search).get('deal');// test hook: ?deal=T-001,T-002 (still limited to unlocked tickets)
  if(forced){const ids=forced.split(',');return ids.map(id=>pool.find(t=>t.id===id)).filter(Boolean)}
- if(len==='all')return shuffle(pool);
+ if(len==='all'&&!family)return shuffle(pool);
  const n=family?C.shifts.refresherLength:+len,top=rank().maxDifficulty,c=packCounts(),sh=C.shifts;
  const key=t=>{const open=!c.resolvedAt[t.difficulty].has(t.pack),seen=(P.ticketStats[t.id]||{}).attempts>0;
   return[sh.preferUnresolvedAtHighestDifficulty&&open&&t.difficulty===top?0:1,open?0:1,sh.preferUnseenTickets&&!seen?0:1]};
@@ -194,12 +206,34 @@ function deal(len,family){
  return picks;
 }
 function queueInfo(){
- const u=unlocked().length,locked=D.tickets.length-u,nr=nextRank();
+ const u=unlocked().length,locked=D.tickets.length-u;
  $('alllabel').textContent=C.shifts.allLabel+' ('+u+')';
- $('queue').textContent=u+' tickets unlocked'+(locked?', '+locked+' locked until promotion.':'. Every ticket is unlocked.')+
-  (nr?' '+C.messages.promotionProgress.replace('{rank}',nr.name)+' '+requirements(nr).map(x=>x.label+' '+Math.min(x.have,x.need)+'/'+x.need).join(', ')+'.':'');
+ $('queue').textContent=u+' tickets unlocked'+(locked?', '+locked+' locked until promotion.':'. Every ticket is unlocked.');
 }
 queueInfo();
+// Weak spots: the average of a family's last five weakness values.
+function familyStatus(f){
+ const W=C.weakSpots,h=P.familyHistory[f.id]||[];
+ if(h.length<W.minimumAttempts)return{level:'unassessed',avg:null,n:h.length};
+ const avg=h.reduce((a,b)=>a+b,0)/h.length;
+ return{level:avg<W.thresholds.developingMin?'strong':avg<W.thresholds.needsPracticeMin?'developing':'needsPractice',avg,n:h.length};
+}
+// The highest-scoring family that needs practice and has unlocked tickets.
+function recommended(){
+ const open=new Set(unlocked().map(t=>FAMILY[t.pack]));
+ return C.families.map(f=>({f,st:familyStatus(f)})).filter(x=>x.st.level==='needsPractice'&&open.has(x.f.id)).sort((a,b)=>b.st.avg-a.st.avg)[0]||null;
+}
+function desk(){
+ const r=rank(),nr=nextRank();
+ $('career').innerHTML=`<p class="lbl">Career progress</p><h2 id="rankname">${esc(r.name)}</h2><p class="small mute">Tier ${r.tier} · shifts completed: ${P.shiftsCompleted}</p>`+
+  (nr?`<p>${esc(C.messages.promotionProgress.replace('{rank}',nr.name))}</p>`+requirements(nr).map(x=>`<div class="req"><span>${esc(x.label)}</span><b>${Math.min(x.have,x.need)}/${x.need}</b><meter min="0" max="${x.need}" value="${Math.min(x.have,x.need)}"></meter></div>`).join(''):`<p>${esc(C.messages.maximumRank)}</p>`)+
+  `<button class="linkbtn" id="reset">Reset career progress</button>`;
+ const L=C.weakSpots.labels,rec=recommended();
+ $('weak').innerHTML=`<p class="lbl">Weak spots</p><p class="small mute">Average over your last ${C.weakSpots.historyLength} tickets in each family. Lower is better.</p>`+
+  C.families.map(f=>{const st=familyStatus(f);return`<div class="fam" data-family="${esc(f.id)}"><span>${esc(f.name)}</span><span class="lv ${st.level}">${esc(L[st.level])}${st.avg!=null?' ('+st.avg.toFixed(1)+')':''}</span></div>`}).join('')+
+  (rec?`<p class="msg warn" id="recommend">${esc(C.messages.refresher.replace('{family}',rec.f.name))}</p><button class="primary" id="refresher" data-family="${esc(rec.f.id)}" style="margin-top:12px">Start a refresher shift</button>`:'');
+}
+desk();
 // Weakness for one completed attempt: hints are cumulative (1+2+...), plus each non-correct fix selection, plus unresolved.
 function weakness(hintsUsed,kinds,unresolved){
  const W=C.weakSpots;let w=0;
@@ -223,7 +257,7 @@ function record(t,a){
 const tool=(pack,id)=>(D.packs[pack]||{tools:[]}).tools.find(t=>t.tool===id);
 function best(){let b=null;b=store.get('oncall-best2');$('best').textContent=b?'Your best shift: '+b+' points':''}
 best();
-function start(){const list=deal(LEN);if(!list.length)return;S={list,i:0,total:0,results:[]};$('start').hidden=true;$('end').hidden=true;$('play').hidden=false;load();scrollTo(0,0)}
+function start(family){const list=deal(LEN,family);if(!list.length)return;S={list,i:0,total:0,results:[],kind:family?'refresher':LEN,family};$('start').hidden=true;$('end').hidden=true;$('play').hidden=false;load();scrollTo(0,0)}
 function load(){
  const t=S.list[S.i];$('play').dataset.ticket=t.id;Object.assign(S,{el:0,hints:0,pen:0,mist:[],done:false,asked:0,sla:t.sla_seconds||180});
  $('tkno').textContent='ticket '+(S.i+1)+' of '+S.list.length;
@@ -292,7 +326,7 @@ function escalate(){
  $('next').focus();
 }
 const evidence=t=>(t.evidence||[]).map(e=>`<div class="ev"><b>${esc((tool(t.pack,e.tool)||{}).title||e.tool)}</b><br>${esc(e.text)}</div>`).join('');
-function home(){$('play').hidden=true;$('end').hidden=true;$('start').hidden=false;queueInfo();best();scrollTo(0,0)}
+function home(){$('play').hidden=true;$('end').hidden=true;$('start').hidden=false;queueInfo();best();desk();scrollTo(0,0)}
 // End of shift, whether the queue is done or the player pressed End shift. An unfinished ticket is discarded.
 function end(){
  clearInterval(timer);
@@ -312,6 +346,8 @@ document.addEventListener('click',e=>{
  if(b.dataset.len){LEN=b.dataset.len;document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b));return}
  if(b.id==='go')return start();
  if(b.id==='again')return home();
+ if(b.id==='refresher')return start(b.dataset.family);
+ if(b.id==='reset'){if(confirm(C.messages.resetConfirmation)){P=fresh();save();home()}return}
  if(b.id==='endshift')return end();
  if(b.id==='next'){if(S.i<S.list.length-1){S.i++;load();scrollTo({top:0,behavior:'smooth'})}else end();return}
  if(S&&S.done&&!b.dataset.rc)return;
