@@ -6,19 +6,48 @@ Every tool output in the game is real: it was captured from [identity-lab](https
 
 - 56 tickets covering 28 faults: SAML, OIDC, LDAP, RADIUS and MFA, reverse and egress proxies, and browser cookie problems.
 - Play: open `docs/index.html` in a browser, or the GitHub Pages site once published.
+- Career progression (`progression-spec.md`): four ranks from Identity Support Analyst to Identity Incident Lead, unlocking harder tickets as you resolve and master distinct faults. Includes weak spots by fault family, refresher shifts, a 22:00 briefing and a 06:00 handover report. Progress is saved in the browser's localStorage (`oncall.progress.v1`). If storage is blocked, it's kept only for the session.
 
 ## How it's built
 
 - `src/game.html`: the game page (HTML, CSS and JavaScript in one file), with a `__DATA__` placeholder.
 - `tickets/tickets.json`: the tickets (format `oncall-tickets/1`).
-- `tools/build.py`: checks every ticket against its evidence pack (every quoted evidence line must exist in the pack, exactly one correct fix and one trap, four hints, no em dashes) and writes `docs/index.html`.
+- `src/progression.json`: ranks, mastery rules, fault families, weak-spot weights, scoring and messages, taken from section 8 of the spec.
+- `tools/build.py`: checks every ticket against its evidence pack (every quoted evidence line must exist in the pack, exactly one correct fix and one trap, four hints, no em dashes). It also checks the progression config: every pack must be in exactly one family, difficulty counts must match the spec, and every promotion must be reachable with the tickets unlocked at the rank before it. Then it writes `docs/index.html` with the tickets, packs and progression config embedded.
 - `tools/remap.py`: after identity-lab's evidence packs are rebuilt, re-anchors each ticket's evidence lines to the new captures and reports anything it can't match.
 
 ```
 python3 tools/build.py tickets/tickets.json ../identity-lab/evidence-packs
 ```
 
-The build exits with status 1 if any check fails, and leaves `docs/index.html` untouched, so it can be used as a check in scripts or CI.
+The build exits with status 1 if any check fails, and leaves `docs/index.html` untouched, so it can be used as a check in scripts or CI. `--out PATH` writes somewhere else, and `--progression PATH` uses a different config.
+
+## Running tests
+
+The tests are headless-browser tests with [Playwright](https://playwright.dev), under `tests/`. They need Node.js, Python 3 and identity-lab's evidence packs (by default `../identity-lab/evidence-packs`; set `ONCALL_PACKS` to use another path).
+
+```
+npm ci
+npx playwright install chromium
+npm test
+```
+
+`npm test` builds the game into `tests/.build/game.html` (ignored by git) and runs every test twice: once at phone width (390px) and once at desktop width. Every screen is checked for content spilling sideways. The tests cover the acceptance criteria in section 9 of the spec, the build checks, storage being blocked, and a full five-ticket shift at each rank.
+
+| Acceptance criterion | Test file |
+| --- | --- |
+| New players see only difficulty 1 | `queue.spec.js` |
+| Duplicate variants count once per applicable difficulty | `promotion.spec.js` |
+| Repeating an easy ticket cannot farm promotions | `promotion.spec.js` |
+| Two hints prevent mastery but not resolution | `record.spec.js` |
+| Promotion occurs at shift end (including End shift) | `promotion.spec.js` |
+| Ranks survive poor performance | `promotion.spec.js` |
+| Rolling weakness decreases with improved attempts | `record.spec.js` |
+| Refresh retains completed progress | `record.spec.js` |
+| Traps: larger penalty, no time bonus, grade cap B | `scoring.spec.js` |
+| Incident Lead retains all tickets | `queue.spec.js`, `promotion.spec.js` |
+
+For tests, `game.html?deal=T-007,T-011` deals exactly those tickets, but only ones already unlocked at the player's rank.
 
 ## Publishing
 

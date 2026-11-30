@@ -38,10 +38,10 @@ for t in tickets:
     if kinds.count("trap") != 1: problems.append(f"{t['id']}: {kinds.count('trap')} trap fixes")
     if len(t.get("hints", [])) != 4: problems.append(f"{t['id']}: {len(t.get('hints', []))} hints")
     if t.get("difficulty") not in (1, 2, 3): problems.append(f"{t['id']}: difficulty {t.get('difficulty')!r}")
-    if "—" in json.dumps(t, ensure_ascii=False): problems.append(f"{t['id']}: em dash")
+    if "\u2014" in json.dumps(t, ensure_ascii=False): problems.append(f"{t['id']}: em dash")
 
 # Progression: every pack in exactly one family, and every promotion reachable.
-if "—" in json.dumps(progression, ensure_ascii=False): problems.append("progression.json: em dash")
+if "\u2014" in json.dumps(progression, ensure_ascii=False): problems.append("progression.json: em dash")
 family_of = {}
 for f in progression["families"]:
     for p in f["packs"]:
