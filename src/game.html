@@ -53,7 +53,7 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
 .hints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .hint{font-size:14px;text-align:center}.hint.taken{border-color:var(--amber);color:var(--amber);font-weight:600}
 .hint-list{margin:0;padding-left:20px;font-size:15px}.hint-list li{margin-bottom:6px}
-.fixes{display:grid;gap:8px}.fix.no{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.fixes{display:grid;gap:8px}.esc{margin-top:14px;width:100%;text-align:center;color:var(--mute);border-style:dashed}.fix.no{border-color:var(--red);color:var(--red);text-decoration:line-through}
 .msg{border-left:4px solid var(--ink);padding:8px 12px;margin:12px 0 0;background:var(--bg);border-radius:0 8px 8px 0;font-size:15px}
 .msg.bad{border-color:var(--red)}.msg.warn{border-color:var(--amber)}.msg.ok{border-color:var(--green)}
 .grade{font-size:56px;font-weight:800;line-height:1}.gA{color:var(--green)}.gB{color:var(--blue)}.gC{color:var(--amber)}.gD{color:var(--red)}
@@ -190,6 +190,26 @@ function queueInfo(){
   (nr?' '+C.messages.promotionProgress.replace('{rank}',nr.name)+' '+requirements(nr).map(x=>x.label+' '+Math.min(x.have,x.need)+'/'+x.need).join(', ')+'.':'');
 }
 queueInfo();
+// Weakness for one completed attempt: hints are cumulative (1+2+...), plus each non-correct fix selection, plus unresolved.
+function weakness(hintsUsed,kinds,unresolved){
+ const W=C.weakSpots;let w=0;
+ for(let k=0;k<hintsUsed;k++)w+=W.hintWeights[k]||0;
+ for(const kind of kinds)w+=W.fixWeights[kind]||0;
+ return w+(unresolved?W.unresolvedWeight:0);
+}
+// Record a completed attempt and save at once. a: {outcome:'correct'|'partial'|'unresolved', firstFixCorrect, hints, kinds, postmortemCorrect, withinSla}
+function record(t,a){
+ const st=P.ticketStats[t.id]||(P.ticketStats[t.id]={attempts:0,resolved:false,mastered:false}),M=C.mastery;
+ const before=packCounts();
+ const resolved=a.outcome==='correct';
+ const mastered=resolved&&(!M.requiresFirstFixCorrect||a.firstFixCorrect)&&a.hints<=M.maxHintsUsed&&
+  (!M.requiresCorrectPostmortem||a.postmortemCorrect)&&(!M.requiresWithinSla||a.withinSla);
+ st.attempts++;if(resolved)st.resolved=true;if(mastered)st.mastered=true;
+ const f=FAMILY[t.pack],w=weakness(a.hints,a.kinds,a.outcome==='unresolved');
+ const h=P.familyHistory[f]||(P.familyHistory[f]=[]);h.push(w);while(h.length>C.weakSpots.historyLength)h.shift();
+ save();
+ return{resolved,mastered,newMastery:mastered&&!before.masteredAt[t.difficulty].has(t.pack),weakness:w};
+}
 const tool=(pack,id)=>(D.packs[pack]||{tools:[]}).tools.find(t=>t.tool===id);
 function best(){let b=null;b=store.get('oncall-best2');$('best').textContent=b?'Your best shift: '+b+' points':''}
 best();
@@ -226,7 +246,7 @@ function hints(){
 function fixes(msg){
  const t=S.list[S.i];
  if(!S.order)S.order={};if(!S.order[t.id])S.order[t.id]=shuffle(t.fixes.map((_,k)=>k));
- $('fixes').innerHTML='<p class="lbl">Apply a fix</p><div class="fixes">'+S.order[t.id].map(k=>`<button class="fix ${S.mist.includes(k)?'no':''}" data-fix="${k}" ${S.mist.includes(k)?'disabled':''}>${esc(t.fixes[k].label)}</button>`).join('')+'</div>'+(msg||'');
+ $('fixes').innerHTML='<p class="lbl">Apply a fix</p><div class="fixes">'+S.order[t.id].map(k=>`<button class="fix ${S.mist.includes(k)?'no':''}" data-fix="${k}" ${S.mist.includes(k)?'disabled':''}>${esc(t.fixes[k].label)}</button>`).join('')+'</div>'+(msg||'')+'<button id="escalate" class="esc">Escalate to the morning shift</button>';
 }
 function fix(k){
  const t=S.list[S.i],f=t.fixes[k];
@@ -240,15 +260,28 @@ function post(){
  const t=S.list[S.i],p=t.postmortem;
  $('fixes').innerHTML=`<p class="msg ${S.fk.kind==='correct'?'ok':'warn'}"><b>${S.fk.kind==='correct'?'Resolved.':'Resolved, with a catch.'}</b> ${esc(S.fk.outcome)}${S.fk.kind==='partial'?' <span class="mute">(−100)</span>':''}</p><p class="lbl" style="margin-top:16px">Postmortem: ${esc(p.question)} (+100 if right)</p><div class="fixes">`+p.options.map((o,k)=>`<button data-rc="${k}">${esc(o)}</button>`).join('')+'</div>';
 }
+const kindsSoFar=t=>S.mist.map(k=>t.fixes[k].kind);
 function finish(k){
  const t=S.list[S.i],p=t.postmortem,ok=k===p.answer,rem=S.sla-S.el,ans=D.answers[t.pack]||{};
+ const rec=record(t,{outcome:S.fk.kind,firstFixCorrect:!S.mist.length&&S.fk.kind==='correct',hints:S.hints,
+  kinds:kindsSoFar(t).concat(S.fk.kind==='partial'?['partial']:[]),postmortemCorrect:ok,withinSla:rem>=0});
  const bonus=rem>0?Math.round(rem*300/S.sla):0,late=rem<0?200:0,hc=HCOST.slice(0,S.hints).reduce((a,b)=>a+b,0);
  const pts=Math.max(0,1000+bonus-late-hc-S.pen+(ok?100:0));let g=pts>=1100?'A':pts>=900?'B':pts>=650?'C':'D';if(S.hints===4&&(g==='A'||g==='B'))g='C';
- S.total+=pts;$('score').textContent=S.total;S.results.push({id:t.id,svc:t.service,pts,g,hints:S.hints,mist:S.mist.length,time:S.el,ticket:t});
+ S.total+=pts;$('score').textContent=S.total;S.results.push({id:t.id,svc:t.service,pts,g,hints:S.hints,mist:S.mist.length,time:S.el,ticket:t,outcome:S.fk.kind,kinds:kindsSoFar(t),withinSla:rem>=0,...rec});
  const row=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`,last=S.i===S.list.length-1;
- $('fixes').innerHTML=`<p class="lbl">${ok?'Postmortem correct.':'Postmortem missed: '+esc(p.options[p.answer])+'.'}</p><div style="display:flex;align-items:center;gap:18px"><span class="grade g${g}">${g}</span><span style="font-size:24px;font-weight:800">${pts} points</span></div><div class="rows">${row('Base',1000)}${row('Time bonus ('+fmt(Math.max(rem,0))+' left)','+'+bonus)}${late?row('SLA breached','−200'):''}${row('Hints ('+S.hints+')',hc?'−'+hc:'0')}${row('Fix mistakes',S.pen?'−'+S.pen:'0')}${row('Postmortem',ok?'+100':'0')}</div><p class="lbl">The lines that cracked it</p>${(t.evidence||[]).map(e=>`<div class="ev"><b>${esc((tool(t.pack,e.tool)||{}).title||e.tool)}</b><br>${esc(e.text)}</div>`).join('')}${ans.summary?`<p class="small" style="margin-top:10px"><b>What was broken:</b> ${esc(ans.summary)}. <a href="https://github.com/MarkHawk/identity-lab/blob/main/${esc(ans.runbook)}">Read the runbook</a></p>`:''}<button class="primary" id="next" style="margin-top:10px">${last?'End the shift':'Next ticket'}</button>`;
+ $('fixes').innerHTML=`<p class="lbl">${ok?'Postmortem correct.':'Postmortem missed: '+esc(p.options[p.answer])+'.'}</p><div style="display:flex;align-items:center;gap:18px"><span class="grade g${g}">${g}</span><span style="font-size:24px;font-weight:800">${pts} points</span></div>${rec.mastered?'<p class="msg ok">Mastered: correct first fix, at most one hint and the right root cause.</p>':rec.resolved?'':'<p class="msg warn">Resolved, not correct: this does not count towards promotion.</p>'}<div class="rows">${row('Base',1000)}${row('Time bonus ('+fmt(Math.max(rem,0))+' left)','+'+bonus)}${late?row('SLA breached','−200'):''}${row('Hints ('+S.hints+')',hc?'−'+hc:'0')}${row('Fix mistakes',S.pen?'−'+S.pen:'0')}${row('Postmortem',ok?'+100':'0')}</div><p class="lbl">The lines that cracked it</p>${evidence(t)}${ans.summary?`<p class="small" style="margin-top:10px"><b>What was broken:</b> ${esc(ans.summary)}. <a href="https://github.com/MarkHawk/identity-lab/blob/main/${esc(ans.runbook)}">Read the runbook</a></p>`:''}<button class="primary" id="next" style="margin-top:10px">${last?'End the shift':'Next ticket'}</button>`;
  $('next').focus();
 }
+// Escalation ends the ticket unresolved: no points, and the root cause and evidence are shown.
+function escalate(){
+ const t=S.list[S.i],p=t.postmortem,ans=D.answers[t.pack]||{},last=S.i===S.list.length-1;
+ S.done=true;hints();
+ const rec=record(t,{outcome:'unresolved',firstFixCorrect:false,hints:S.hints,kinds:kindsSoFar(t),postmortemCorrect:false,withinSla:false});
+ S.results.push({id:t.id,svc:t.service,pts:0,g:'D',hints:S.hints,mist:S.mist.length,time:S.el,ticket:t,outcome:'unresolved',kinds:kindsSoFar(t),withinSla:false,...rec});
+ $('fixes').innerHTML=`<p class="msg warn"><b>Escalated to the morning shift.</b> The ticket stays open: no points.</p><p class="lbl" style="margin-top:16px">Root cause: ${esc(p.options[p.answer])}</p><p class="lbl">The lines that cracked it</p>${evidence(t)}${ans.summary?`<p class="small" style="margin-top:10px"><b>What was broken:</b> ${esc(ans.summary)}. <a href="https://github.com/MarkHawk/identity-lab/blob/main/${esc(ans.runbook)}">Read the runbook</a></p>`:''}<button class="primary" id="next" style="margin-top:10px">${last?'End the shift':'Next ticket'}</button>`;
+ $('next').focus();
+}
+const evidence=t=>(t.evidence||[]).map(e=>`<div class="ev"><b>${esc((tool(t.pack,e.tool)||{}).title||e.tool)}</b><br>${esc(e.text)}</div>`).join('');
 function end(){
  clearInterval(timer);$('play').hidden=true;$('end').hidden=false;scrollTo(0,0);
  $('endtitle').textContent=S.total+' points';
@@ -268,6 +301,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.tool)return run(b.dataset.tool,false);
  if(b.dataset.cmp){b.remove();return run(b.dataset.cmp,true)}
  if(b.dataset.hint){S.hints++;hints();return}
+ if(b.id==='escalate')return escalate();
  if(b.dataset.fix)return fix(+b.dataset.fix);
  if(b.dataset.rc)return finish(+b.dataset.rc);
 });
