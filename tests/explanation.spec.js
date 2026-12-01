@@ -1,4 +1,4 @@
-// The "What happened" panel on the result screen.
+// The "What happened" panel and the runbook link on the result screen.
 const { test, expect } = require('@playwright/test');
 const { open, startShift, play, noOverflow, BY_ID } = require('./helpers');
 const EXPLANATIONS = require('../src/explanations.json').packs;
@@ -43,4 +43,20 @@ test('a partly fixed ticket shows the panel too', async ({ page }) => {
   await startShift(page, '3');
   await play(page, { end: 'partial' });
   await expectPanel(page, 'T-037');
+});
+
+test('the runbook link opens in a new tab and says so', async ({ page }) => {
+  await open(page, { deal: ['T-007', 'T-011'] });
+  await startShift(page, '3');
+  for (const opts of [{}, { end: 'escalate' }]) {
+    const link = page.locator('#fixes a.runbook');
+    await play(page, opts);
+    await expect(link).toHaveText('Read the runbook');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener');
+    await expect(link).toHaveAttribute('href', /^https:\/\/github\.com\/MarkHawk\/identity-lab\/blob\/main\/.+/);
+    await expect(page.locator('#fixes').getByText('(opens in a new tab)')).toBeVisible();
+    await noOverflow(page);
+    await page.click('#next');
+  }
 });
