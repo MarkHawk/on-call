@@ -1,6 +1,6 @@
 # On Call
 
-**[Play On Call](https://markhawk.github.io/on-call/)** in your browser: no setup.
+[![Play On Call](https://img.shields.io/badge/▶_Play_On_Call-no_setup-2ea44f?style=for-the-badge)](https://markhawk.github.io/on-call/)
 
 [identity-lab](https://github.com/MarkHawk/identity-lab) is a real Docker lab of login faults, but learning its tools from scratch is hard work. On Call turns it into a game: one ticket, real captured evidence, and hints when you're stuck.
 
@@ -12,6 +12,12 @@ Every tool output in the game is real: it was captured from [identity-lab](https
 
 - 56 tickets covering 28 faults: SAML, OIDC, LDAP, RADIUS and MFA, reverse and egress proxies, and browser cookie problems.
 - Career progression (`progression-spec.md`): four ranks from Identity Support Analyst to Identity Incident Lead, unlocking harder tickets as you resolve and master distinct faults. Includes weak spots by fault family, refresher shifts, a 22:00 briefing and a 06:00 handover report. Progress is saved in the browser's localStorage (`oncall.progress.v1`). If storage is blocked, it's kept only for the session.
+
+[![On Call mid-investigation at desktop width: ticket T-011, a Staff Portal user reporting an expired certificate, with one question asked and the Trusted keys and certificates tool open, its output showing the pinned IdP signing certificate expired 17 seconds before the login](docs/screenshot.png)](https://markhawk.github.io/on-call/)
+
+## Why I built this
+
+identity-lab reproduces real login failures, but as a learning tool it asks a lot: you need to know which of two dozen tools to reach for and how to read their output before you can get anywhere. In real support work, problems arrive as vague reports from users, not as named faults. On Call keeps the lab's real evidence and wraps it in that experience: a ticket, a toolbox, hints when you're stuck, and a fix to choose, including the risky shortcuts real engineers are tempted by. The goal is to practise the reasoning, not memorise the tools.
 
 ## Development
 
