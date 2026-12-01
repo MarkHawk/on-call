@@ -9,7 +9,7 @@ module.exports = defineConfig({
   reporter: 'list',
   use: { browserName: 'chromium' },
   projects: [
-    { name: 'phone', testIgnore: /build\.spec/, use: { viewport: { width: 390, height: 844 } } },
+    { name: 'phone', testIgnore: /(build|remap)\.spec/, use: { viewport: { width: 390, height: 844 } } },
     { name: 'desktop', use: { viewport: { width: 1280, height: 900 } } },
   ],
 });
