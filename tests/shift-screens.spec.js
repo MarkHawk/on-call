@@ -46,7 +46,7 @@ test('the handover report summarises the shift', async ({ page }) => {
   await expect(page.locator('#progress')).toContainText('Next promotion: Identity Support Engineer.');
   await expect(page.locator('#endrows')).toContainText('T-037');
   await expect(page.locator('#endrows')).toContainText('partial fix');
-  await expect(page.locator('#endrows')).toContainText('escalated');
+  await expect(page.locator('#endrows')).toContainText('Escalated · 0');
   await noOverflow(page);
   const p = await stored(page);
   expect(p.lastShift).toMatchObject({ number: 1, kind: '3', tickets: [{ id: 'T-007' }, { id: 'T-037' }, { id: 'T-015' }] });

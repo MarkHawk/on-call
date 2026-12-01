@@ -1,6 +1,6 @@
 // Play-test fixes: tool output on narrow screens, the handover after an empty shift, and tool links in hints.
 const { test, expect } = require('@playwright/test');
-const { open, stored, startShift } = require('./helpers');
+const { open, stored, startShift, CONFIG } = require('./helpers');
 
 test('on a narrow screen, opening a tool scrolls its output into view and focuses its heading', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -61,4 +61,38 @@ test('tool names in a hint are links that open the tool and expand its group', a
   await expect(page.locator('[data-tool="logs-saml-sp"]')).toHaveClass(/used/);
   await expect(page.locator('#term .blk').last().locator('h3.t')).toHaveText('SAML app log');
   await expect(page.locator('#hintlist .tl[data-open="trusted-keys"]')).toHaveText('Trusted keys and certificates');
+});
+
+const NOTES = CONFIG.messages.supervisorNotes;
+
+test('supervisor notes come from the counts: nothing finished never says all incidents were resolved', async ({ page }) => {
+  await open(page, { deal: ['T-007', 'T-011'] });
+  await startShift(page, '3');
+  await page.click('#endshift');
+  await page.click('#endyes');
+  const shown = await page.locator('#notes li').allTextContents();
+  expect(shown).toEqual([NOTES.noneResolved, NOTES.unresolved]);
+  await expect(page.locator('#notes')).not.toContainText('All incidents resolved');
+});
+
+test('an escalated ticket shows "Escalated · 0" in the handover, not a letter grade', async ({ page }) => {
+  await open(page, { deal: ['T-007'] });
+  await startShift(page, '3');
+  await page.click('#escalate');
+  await page.click('#next');
+  const row = page.locator('#endrows .rows > div');
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('span').last()).toHaveText('Escalated · 0');
+  await expect(row.locator('b[class^="g"]')).toHaveCount(0);
+  // escalated only: nothing resolved, so no clean-shift note
+  expect(await page.locator('#notes li').allTextContents()).toEqual([NOTES.noneResolved, NOTES.unresolved]);
+});
+
+test('a shift with every dealt ticket resolved correctly still gets the clean-shift note', async ({ page }) => {
+  await open(page, { deal: ['T-007'] });
+  await startShift(page, '3');
+  await page.click('[data-fix="3"]'); // T-007's correct fix
+  await page.click('[data-rc="0"]');
+  await page.click('#next');
+  await expect(page.locator('#notes li').first()).toHaveText(NOTES.cleanShift);
 });

@@ -238,6 +238,7 @@
     ],
     "supervisorNotes": {
       "cleanShift": "Good evidence-led investigation. All incidents resolved without unsafe changes.",
+      "noneResolved": "No incidents were resolved this shift. Hand over the open tickets with what you found so far.",
       "unsafeFix": "Review change impact before applying fixes. Restoring access must not compromise security or disrupt other users.",
       "highHintUse": "Further independent investigation is recommended. Use the available evidence before consulting the runbook.",
       "slaBreach": "Some incidents exceeded their SLA. Review your diagnostic approach without compromising accuracy.",

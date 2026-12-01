@@ -410,22 +410,25 @@ function report(){
   row('Resolved',resolved.length+' of '+S.list.length+(partial?', '+partial+' partly':''))+row('Within SLA',resolved.filter(r=>r.withinSla).length)+
   row('Hints used',hintsUsed)+row('Unsafe fixes',unsafeFixes)+
   row('New masteries',masteries.length)+(masteries.length?`<p class="small" id="masteries">Mastered: ${masteries.map(r=>esc(r.id)+' ('+esc(C.families.find(f=>f.id===FAMILY[r.ticket.pack]).name)+')').join(', ')}</p>`:'');
+ // Tickets dealt but not finished: the one in progress when the shift ended, and those never opened.
+ const inProgress=R.length<S.list.length&&S.i===R.length?[S.list[S.i]]:[],untouched=S.list.slice(R.length+inProgress.length);
+ // Supervisor notes from the counts: resolved (correct or partial), escalated, open (in progress) and untouched.
+ const nResolved=resolved.length+partial,nOpen=inProgress.length,nUntouched=untouched.length;
  const notes=[];
- if(!anyUnsafe&&R.every(r=>r.outcome==='correct'))notes.push(N.cleanShift);
+ if(!anyUnsafe&&resolved.length===S.list.length)notes.push(N.cleanShift);// every dealt ticket resolved correctly
+ if(!nResolved)notes.push(N.noneResolved);
  if(masteries.length)notes.push(N.mastery);
  if(anyUnsafe)notes.push(N.unsafeFix);
- if(hintsUsed>=2*R.length)notes.push(N.highHintUse);
+ if(R.length&&hintsUsed>=2*R.length)notes.push(N.highHintUse);
  if(late)notes.push(N.slaBreach);
- if(unresolved)notes.push(N.unresolved);
+ if(unresolved||nOpen||nUntouched)notes.push(N.unresolved);
  $('notes').innerHTML=`<p class="lbl" style="margin-top:16px">Supervisor notes</p><ul class="notes">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
  const nr=nextRank();
  $('progress').innerHTML=`<p class="lbl">Promotion progress</p>`+(nr?`<p>${esc(M.promotionProgress.replace('{rank}',nr.name))}</p>`+
   reqRows(nr):`<p>${esc(M.maximumRank)}</p>`);
- const tag={correct:'',partial:' · partial fix',unresolved:' · escalated, still open'};
- // Tickets dealt but not finished: the one in progress when the shift ended, and those never opened.
- const inProgress=R.length<S.list.length&&S.i===R.length?[S.list[S.i]]:[],untouched=S.list.slice(R.length+inProgress.length);
+ const tag={correct:'',partial:' · partial fix',unresolved:' · still open'};
  const pend=(id,title,list,note)=>list.length?`<p class="lbl">${title}</p><div class="pend" id="${id}">`+list.map(t=>`<div><span>${esc(t.id)} ${esc(t.service)}</span><span class="mute">${note}</span></div>`).join('')+'</div>':'';
- $('endrows').innerHTML='<p class="lbl">Your tickets</p>'+(R.length?'<div class="rows">'+R.map(r=>`<div><span><b class="g${r.g}">${r.g}</b> ${esc(r.id)} ${esc(r.svc)}${tag[r.outcome]||''}</span><span>${fmt(r.time)} · ${r.pts}</span></div>`).join('')+'</div>':'<p class="mute small" id="nonefinished">No tickets finished this shift.</p>')+
+ $('endrows').innerHTML='<p class="lbl">Your tickets</p>'+(R.length?'<div class="rows">'+R.map(r=>r.outcome==='unresolved'?`<div class="escrow"><span>${esc(r.id)} ${esc(r.svc)}${tag.unresolved}</span><span><b>Escalated</b> · 0</span></div>`:`<div><span><b class="g${r.g}">${r.g}</b> ${esc(r.id)} ${esc(r.svc)}${tag[r.outcome]||''}</span><span>${fmt(r.time)} · ${r.pts}</span></div>`).join('')+'</div>':'<p class="mute small" id="nonefinished">No tickets finished this shift.</p>')+
   (unresolved?`<p class="small" id="escnote">Escalated tickets score 0. Escalating isn't penalised: a wrong fix is, with points taken off the ticket.</p>`:'')+
   pend('openrows','Still open',inProgress,'not finished, not scored')+pend('untouchedrows','Untouched',untouched,'handed over unopened');
  P.lastShift={number:P.shiftsCompleted,kind:S.kind,score:S.total,max,grade:g,tickets:R.map(r=>({id:r.id,outcome:r.outcome,points:r.pts,mastered:r.mastered}))};
