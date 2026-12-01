@@ -13,6 +13,7 @@ Every tool output in the game is real: it was captured from [identity-lab](https
 - `src/game.html`: the game page (HTML, CSS and JavaScript in one file), with a `__DATA__` placeholder.
 - `tickets/tickets.json`: the tickets (format `oncall-tickets/1`).
 - `src/progression.json`: ranks, mastery rules, fault families, weak-spot weights, scoring and messages, taken from section 8 of the spec.
+- `src/explanations.json`: one plain-English explanation per fault (what broke, why the user saw it, the fix, why the trap is wrong, how to spot it next time), shown on the result screen. The build fails if any fault has no explanation or an empty field.
 - `tools/build.py`: checks every ticket against its evidence pack (every quoted evidence line must exist in the pack, exactly one correct fix and one trap, four hints, no em dashes). It also checks the progression config: every pack must be in exactly one family, difficulty counts must match the spec, and every promotion must be reachable with the tickets unlocked at the rank before it. Then it writes `docs/index.html` with the tickets, packs and progression config embedded.
 - `tools/remap.py`: after identity-lab's evidence packs are rebuilt, re-anchors each ticket's evidence lines to the new captures and reports anything it can't match.
 
