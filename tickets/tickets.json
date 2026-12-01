@@ -967,13 +967,13 @@
     "Which certificate is the application complaining about: the website connection or the sign-in response?",
     "Read trusted-keys and the Staff Portal error in logs-saml-sp. Compare the pinned signing certificate’s expiry with the login time, not merely the certificates in the metadata.",
     "Runbook: 01 · Expired IdP signing certificate (SAML). Follow Fix steps 1 and 2: activate a new valid IdP signing key, retire the expired and fallback keys, then re-pin the certificate at the SP.",
-    "trusted-keys: \"SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:42Z (expired, 17 s (0.0 d) before the login)\" The pinned certificate has expired. Rotate the IdP signing key and update the SP pin together; the assertion timing is not the problem."
+    "trusted-keys: \"SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:42Z (expired, 17 s (0.0 d) before the login)\" The pinned certificate has expired. Rotate the IdP signing key and update the SP pin together. The valid certificate in the metadata is Keycloak's temporary fallback key, so pinning it alone is not the fix; the assertion timing is not the problem."
    ],
    "fixes": [
     {
-     "label": "Rotate the signing key and update the pin",
+     "label": "Rotate to a new signing key, then update the pin",
      "kind": "correct",
-     "outcome": "A new valid signing key and matching SP certificate restore the trust relationship. Verify with a fresh Staff Portal login."
+     "outcome": "A new CA-signed signing key replaces both the expired key and Keycloak's temporary fallback key, and the Staff Portal pins the new certificate. Verify with a fresh Staff Portal login."
     },
     {
      "label": "Increase the assertion clock tolerance",
@@ -1060,7 +1060,7 @@
     "Are the dates for the login response itself wrong, or for the credential used to trust it?",
     "Read trusted-keys and the Staff Portal error in logs-saml-sp. Compare the pinned signing certificate’s expiry with the login time, not merely the certificates in the metadata.",
     "Runbook: 01 · Expired IdP signing certificate (SAML). Follow Fix steps 1 and 2: activate a new valid IdP signing key, retire the expired and fallback keys, then re-pin the certificate at the SP.",
-    "trusted-keys: \"SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:42Z (expired, 17 s (0.0 d) before the login)\" The pinned certificate has expired. Rotate the IdP signing key and update the SP pin together; the assertion timing is not the problem."
+    "trusted-keys: \"SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:42Z (expired, 17 s (0.0 d) before the login)\" The pinned certificate has expired. Rotate the IdP signing key and update the SP pin together. The valid certificate in the metadata is Keycloak's temporary fallback key, so pinning it alone is not the fix; the assertion timing is not the problem."
    ],
    "fixes": [
     {
@@ -1069,9 +1069,9 @@
      "outcome": "The captured assertion timing differs from the SP clock by +0 s. Changing the assertion timing allowance does not repair an expired certificate."
     },
     {
-     "label": "Rotate the signing key and update the pin",
+     "label": "Rotate to a new signing key, then update the pin",
      "kind": "correct",
-     "outcome": "A new valid signing key and matching SP certificate restore the trust relationship. Verify with a fresh Staff Portal login."
+     "outcome": "A new CA-signed signing key replaces both the expired key and Keycloak's temporary fallback key, and the Staff Portal pins the new certificate. Verify with a fresh Staff Portal login."
     },
     {
      "label": "Renew the browser-facing HTTPS certificate",
@@ -3383,7 +3383,7 @@
    ],
    "hints": [
     "What might a sign-in service do after several failed attempts, even if the next password is correct?",
-    "Read Keycloak events for the rejection reason on the latest attempt and compare it with the earlier code failures.",
+    "Read Keycloak events for the rejection reason on the latest attempt and compare it with the earlier failed attempts.",
     "Runbook: 22 · Locked out after wrong one-time codes (brute-force protection). Diagnosis step 3: establish whether the failures were the user’s own attempts. Follow Fix steps 1 and 2: after normal identity verification, unlock the account and investigate the incorrect codes before retrying.",
     "Keycloak events: “error=\"user_temporarily_disabled\"”. The earlier lockout event records five failures. Verify Grace’s identity through the normal process, unlock her account and investigate the failed codes before another attempt."
    ],
@@ -3418,7 +3418,7 @@
     "question": "Why did Grace’s valid password stop getting her to the code screen?",
     "options": [
      "Her phone’s clock was proven to be three minutes fast.",
-     "Brute-force protection temporarily locked the account after five incorrect OTP attempts.",
+     "Brute-force protection temporarily locked the account after five failed sign-in attempts.",
      "Her directory password was automatically changed after a failed login."
     ],
     "answer": 1
@@ -3510,7 +3510,7 @@
    "postmortem": {
     "question": "Why did Grace’s valid password stop getting her to the code screen?",
     "options": [
-     "Brute-force protection temporarily locked the account after five incorrect OTP attempts.",
+     "Brute-force protection temporarily locked the account after five failed sign-in attempts.",
      "Her directory password was automatically changed after a failed login.",
      "Her phone’s clock was proven to be three minutes fast."
     ],

@@ -39,9 +39,9 @@
   "case-6e269c": {
    "what": "The certificate the Staff Portal trusted for checking Keycloak’s SAML signatures had expired. This certificate proves who issued the sign-in response and is separate from the website’s HTTPS certificate.",
    "why_seen": "The user could enter their password, but the portal refused to trust the returned SAML response. The rejection happened after authentication because the pinned signing certificate was no longer valid.",
-   "fix": "Coordinate a signing-key rotation in Keycloak, retire the expired and inappropriate fallback keys and update the Staff Portal’s pinned identity-provider certificate to match the valid signing key. Test a fresh portal login and confirm signature and certificate validation still succeed.",
+   "fix": "Coordinate a signing-key rotation in Keycloak: add a new CA-signed signing key, retire the expired key and the temporary fallback key, and update the Staff Portal’s pinned identity-provider certificate to match the new key. The valid certificate already in the metadata is Keycloak’s self-signed fallback key, generated minutes before the login when the real key lapsed; pinning it alone would make logins work while trusting a key the rotation removes. Test a fresh portal login and confirm signature and certificate validation still succeed.",
    "trap": "Relaxing signature or certificate validation could allow forged SAML responses to be accepted. A working login is not safe if the portal can no longer establish who issued it.",
-   "spot": "Trusted keys: check the pinned SAML signing certificate’s notAfter date against the login time, rather than assuming valid metadata certificates prove the pin is valid."
+   "spot": "Trusted keys: check the pinned SAML signing certificate’s notAfter date against the login time, rather than assuming valid metadata certificates prove the pin is valid. A valid metadata certificate that is self-signed and only minutes old is Keycloak’s fallback key, not a planned replacement."
   },
   "case-709f7a": {
    "what": "The authenticator phone’s clock was about three minutes ahead of Keycloak. Time-based one-time codes depend on both sides agreeing on the current time.",
@@ -128,7 +128,7 @@
    "spot": "API log: look for the access token expired error, then check the configured lifetime."
   },
   "case-fa6eca": {
-   "what": "Keycloak’s brute-force protection temporarily locked the account after five incorrect one-time-code attempts. The lockout is a security control intended to slow repeated guessing.",
+   "what": "Keycloak’s brute-force protection temporarily locked the account after five failed sign-in attempts, which Grace says were wrong one-time codes. The lockout is a security control intended to slow repeated guessing.",
    "why_seen": "Once the account was temporarily disabled, even a correct password could not complete authentication. The generic login error did not necessarily mean the password itself was wrong.",
    "fix": "Verify the user’s identity through the normal support process, establish whether the failed attempts were theirs, and clear the account lockout in Keycloak when authorised. Investigate the failed codes before a fresh login, escalate unexpected attempts as a security concern, and remember that simply waiting for expiry does not resolve the underlying issue.",
    "trap": "Disabling brute-force protection would remove the lockout for legitimate users and attackers alike. Keep the control active and address the individual account and failed attempts.",
