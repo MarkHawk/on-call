@@ -48,7 +48,7 @@
    "why_seen": "The password could be accepted, but the phone generated a code for a different time window. Keycloak rejected it even when it was typed immediately.",
    "fix": "Enable automatic date and time on the phone or synchronise its clock with a reliable source. Confirm the clock agrees with Keycloak and complete a fresh sign-in using a newly generated code.",
    "trap": "Widening Keycloak’s code acceptance window would allow codes to remain acceptable over a longer period for everyone. Correct the device rather than weakening the second-factor check.",
-   "spot": "Clock: compare the authenticator’s offset of +181 seconds with Keycloak’s offset of zero."
+   "spot": "Clock: compare the authenticator’s offset of +180 seconds with Keycloak’s offset of zero."
   },
   "case-b8a405": {
    "what": "The VPN gateway and the RADIUS server had different copies of their shared secret. This secret lets the server verify messages from the gateway, and is not the user’s password.",

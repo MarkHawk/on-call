@@ -37,7 +37,7 @@
     "Did the application actually ask who you were before it signed you in?",
     "Compare the two LOGIN events in keycloak-events, then inspect browser-cookies at the app step.",
     "Runbook: 26 · Signed in as the wrong account: \"it's showing someone else's name\". Follow Fix step 1: sign the wrong user out of the identity provider in that browser, then log in as the intended user.",
-    "keycloak-events: \"2026-06-14T02:14:01.422Z 2026-06-14 02:14:01,422 INFO  [org.keycloak.events] (executor-thread-192) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", response_mode=\"query\", username=\"carol\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-5>\"\" Compare the earlier LOGIN: both use Carol and sessionId=\"<id-1>\". End Carol’s identity-provider session in this browser and let Alice sign in."
+    "keycloak-events: \"2026-06-14T02:14:00.734Z 2026-06-14 02:14:00,734 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", response_mode=\"query\", username=\"carol\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-33>\"\" Compare the earlier LOGIN: both use Carol and sessionId=\"<id-1>\". End Carol’s identity-provider session in this browser and let Alice sign in."
    ],
    "fixes": [
     {
@@ -86,11 +86,11 @@
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:13:55.920Z 2026-06-14 02:13:55,919 INFO  [org.keycloak.events] (executor-thread-256) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", username=\"carol\", response_mode=\"query\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-2>\""
+     "text": "2026-06-14T02:13:40.945Z 2026-06-14 02:13:40,945 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", username=\"carol\", response_mode=\"query\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-2>\""
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.357Z 2026-06-14 02:14:01,357 INFO  [org.keycloak.events] (executor-thread-256) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", response_mode=\"query\", username=\"carol\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-5>\""
+     "text": "2026-06-14T02:14:00.734Z 2026-06-14 02:14:00,734 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", response_mode=\"query\", username=\"carol\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-33>\""
     }
    ]
   },
@@ -130,7 +130,7 @@
     "Is the name only a display problem, or has the sign-in service accepted that person?",
     "Compare the two LOGIN events in keycloak-events, then inspect browser-cookies at the app step.",
     "Runbook: 26 · Signed in as the wrong account: \"it's showing someone else's name\". Follow Fix step 1: sign the wrong user out of the identity provider in that browser, then log in as the intended user.",
-    "keycloak-events: \"2026-06-14T02:14:01.422Z 2026-06-14 02:14:01,422 INFO  [org.keycloak.events] (executor-thread-192) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", response_mode=\"query\", username=\"carol\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-5>\"\" Compare the earlier LOGIN: both use Carol and sessionId=\"<id-1>\". End Carol’s identity-provider session in this browser and let Alice sign in."
+    "keycloak-events: \"2026-06-14T02:14:00.734Z 2026-06-14 02:14:00,734 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", response_mode=\"query\", username=\"carol\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-33>\"\" Compare the earlier LOGIN: both use Carol and sessionId=\"<id-1>\". End Carol’s identity-provider session in this browser and let Alice sign in."
    ],
    "fixes": [
     {
@@ -179,11 +179,11 @@
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:13:55.920Z 2026-06-14 02:13:55,919 INFO  [org.keycloak.events] (executor-thread-256) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", username=\"carol\", response_mode=\"query\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-2>\""
+     "text": "2026-06-14T02:13:40.945Z 2026-06-14 02:13:40,945 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", username=\"carol\", response_mode=\"query\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-2>\""
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.357Z 2026-06-14 02:14:01,357 INFO  [org.keycloak.events] (executor-thread-256) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", response_mode=\"query\", username=\"carol\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-5>\""
+     "text": "2026-06-14T02:14:00.734Z 2026-06-14 02:14:00,734 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:carol>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", response_mode=\"query\", username=\"carol\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-33>\""
     }
    ]
   },
@@ -264,7 +264,7 @@
    "evidence": [
     {
      "tool": "logs-saml-sp",
-     "text": "2026-06-14T02:14:01.919Z 2026-06-14 02:14:01,918 INFO saml-sp event=saml_login_ok name_id=alice@idlab.example assertion_id=ID_<id-4>"
+     "text": "2026-06-14T02:14:01.091Z 2026-06-14 02:14:01,090 INFO saml-sp event=saml_login_ok name_id=alice@idlab.example assertion_id=ID_<id-32>"
     },
     {
      "tool": "browser-har",
@@ -276,7 +276,7 @@
     },
     {
      "tool": "logs-saml-sp",
-     "text": "2026-06-14T02:14:01.923Z 2026-06-14 02:14:01,923 INFO saml-sp event=saml_session_missing path=/debug session_cookie=absent"
+     "text": "2026-06-14T02:14:01.095Z 2026-06-14 02:14:01,095 INFO saml-sp event=saml_session_missing path=/debug session_cookie=absent"
     }
    ]
   },
@@ -357,7 +357,7 @@
    "evidence": [
     {
      "tool": "logs-saml-sp",
-     "text": "2026-06-14T02:14:01.919Z 2026-06-14 02:14:01,918 INFO saml-sp event=saml_login_ok name_id=alice@idlab.example assertion_id=ID_<id-4>"
+     "text": "2026-06-14T02:14:01.091Z 2026-06-14 02:14:01,090 INFO saml-sp event=saml_login_ok name_id=alice@idlab.example assertion_id=ID_<id-32>"
     },
     {
      "tool": "browser-har",
@@ -369,7 +369,7 @@
     },
     {
      "tool": "logs-saml-sp",
-     "text": "2026-06-14T02:14:01.923Z 2026-06-14 02:14:01,923 INFO saml-sp event=saml_session_missing path=/debug session_cookie=absent"
+     "text": "2026-06-14T02:14:01.095Z 2026-06-14 02:14:01,095 INFO saml-sp event=saml_session_missing path=/debug session_cookie=absent"
     }
    ]
   },
@@ -409,7 +409,7 @@
     "Whose password could fail even when Dave enters the right one?",
     "Read logs-ldap alongside keycloak-events and logs-keycloak. Check whose bind the directory rejected, rather than assuming the failed login belongs to that credential.",
     "Runbook: 04 · LDAP bind failure (user federation). Follow Fix steps 1 and 2: verify a known-good service-account password with ldapwhoami, update idlab-ldap Bind credentials, test authentication and save.",
-    "logs-ldap: \"2026-06-14T02:14:01.770Z 6a2e0e69.2df0846a 0x76d6ddffd6c0 conn=19474 op=0 BIND dn=\"cn=keycloak-svc,ou=services,dc=idlab,dc=example\" method=128\" The next LDAP result for conn=19474 is err=49. Keycloak cannot bind as its own service account; restore the verified bind credential in user federation."
+    "logs-ldap: \"2026-06-14T02:14:01.210Z 6a2e0e6a.0c9029a8 0x7f3a2d7fe6c0 conn=1003 op=0 BIND dn=\"cn=keycloak-svc,ou=services,dc=idlab,dc=example\" method=128\" The next LDAP result for conn=1003 is err=49. Keycloak cannot bind as its own service account; restore the verified bind credential in user federation."
    ],
    "fixes": [
     {
@@ -450,19 +450,19 @@
    "evidence": [
     {
      "tool": "logs-ldap",
-     "text": "2026-06-14T02:14:01.771Z 6a2e0e69.2dfd2555 0x76d6ddffd6c0 conn=33555 op=0 BIND dn=\"cn=keycloak-svc,ou=services,dc=idlab,dc=example\" method=128"
+     "text": "2026-06-14T02:14:01.210Z 6a2e0e6a.0c9029a8 0x7f3a2d7fe6c0 conn=1003 op=0 BIND dn=\"cn=keycloak-svc,ou=services,dc=idlab,dc=example\" method=128"
     },
     {
      "tool": "logs-ldap",
-     "text": "2026-06-14T02:14:01.772Z 6a2e0e69.2e00ddea 0x76d6ddffd6c0 conn=33555 op=0 RESULT tag=97 err=49 qtime=0.000038 etime=0.000312 text="
+     "text": "2026-06-14T02:14:01.210Z 6a2e0e6a.0c91f93e 0x7f3a2d7fe6c0 conn=1003 op=0 RESULT tag=97 err=49 qtime=0.000010 etime=0.000146 text="
     },
     {
      "tool": "logs-keycloak",
-     "text": "2026-06-14T02:14:01.722Z Caused by: javax.naming.AuthenticationException: [LDAP: error code 49 - Invalid Credentials]"
+     "text": "2026-06-14T02:14:01.211Z Caused by: javax.naming.AuthenticationException: [LDAP: error code 49 - Invalid Credentials]"
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.775Z 2026-06-14 02:14:01,774 WARN  [org.keycloak.events] (executor-thread-245) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"null\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", code_id=\"<id-2>\", username=\"dave\""
+     "text": "2026-06-14T02:14:01.258Z 2026-06-14 02:14:01,258 WARN  [org.keycloak.events] (executor-thread-19) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"null\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", code_id=\"<id-26>\", username=\"dave\""
     }
    ]
   },
@@ -502,7 +502,7 @@
     "Is an authentication error necessarily a problem with the person’s own account?",
     "Read logs-ldap alongside keycloak-events and logs-keycloak. Check whose bind the directory rejected, rather than assuming the failed login belongs to that credential.",
     "Runbook: 04 · LDAP bind failure (user federation). Follow Fix steps 1 and 2: verify a known-good service-account password with ldapwhoami, update idlab-ldap Bind credentials, test authentication and save.",
-    "logs-ldap: \"2026-06-14T02:14:01.770Z 6a2e0e69.2df0846a 0x76d6ddffd6c0 conn=19474 op=0 BIND dn=\"cn=keycloak-svc,ou=services,dc=idlab,dc=example\" method=128\" The next LDAP result for conn=19474 is err=49. Keycloak cannot bind as its own service account; restore the verified bind credential in user federation."
+    "logs-ldap: \"2026-06-14T02:14:01.210Z 6a2e0e6a.0c9029a8 0x7f3a2d7fe6c0 conn=1003 op=0 BIND dn=\"cn=keycloak-svc,ou=services,dc=idlab,dc=example\" method=128\" The next LDAP result for conn=1003 is err=49. Keycloak cannot bind as its own service account; restore the verified bind credential in user federation."
    ],
    "fixes": [
     {
@@ -543,19 +543,19 @@
    "evidence": [
     {
      "tool": "logs-ldap",
-     "text": "2026-06-14T02:14:01.771Z 6a2e0e69.2dfd2555 0x76d6ddffd6c0 conn=33555 op=0 BIND dn=\"cn=keycloak-svc,ou=services,dc=idlab,dc=example\" method=128"
+     "text": "2026-06-14T02:14:01.210Z 6a2e0e6a.0c9029a8 0x7f3a2d7fe6c0 conn=1003 op=0 BIND dn=\"cn=keycloak-svc,ou=services,dc=idlab,dc=example\" method=128"
     },
     {
      "tool": "logs-ldap",
-     "text": "2026-06-14T02:14:01.772Z 6a2e0e69.2e00ddea 0x76d6ddffd6c0 conn=33555 op=0 RESULT tag=97 err=49 qtime=0.000038 etime=0.000312 text="
+     "text": "2026-06-14T02:14:01.210Z 6a2e0e6a.0c91f93e 0x7f3a2d7fe6c0 conn=1003 op=0 RESULT tag=97 err=49 qtime=0.000010 etime=0.000146 text="
     },
     {
      "tool": "logs-keycloak",
-     "text": "2026-06-14T02:14:01.722Z Caused by: javax.naming.AuthenticationException: [LDAP: error code 49 - Invalid Credentials]"
+     "text": "2026-06-14T02:14:01.211Z Caused by: javax.naming.AuthenticationException: [LDAP: error code 49 - Invalid Credentials]"
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.775Z 2026-06-14 02:14:01,774 WARN  [org.keycloak.events] (executor-thread-245) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"null\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", code_id=\"<id-2>\", username=\"dave\""
+     "text": "2026-06-14T02:14:01.258Z 2026-06-14 02:14:01,258 WARN  [org.keycloak.events] (executor-thread-19) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"null\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", code_id=\"<id-26>\", username=\"dave\""
     }
    ]
   },
@@ -640,7 +640,7 @@
     },
     {
      "tool": "logs-oidc-rp",
-     "text": "2026-06-14T02:14:01.239Z 2026-06-14 02:14:01,239 INFO oidc-rp event=oidc_authorize_redirect redirect_uri=https://lab.example:8182/auth/callback"
+     "text": "2026-06-14T02:14:01.437Z 2026-06-14 02:14:01,435 INFO oidc-rp event=oidc_authorize_redirect redirect_uri=https://lab.example:8182/auth/callback"
     },
     {
      "tool": "recent-changes",
@@ -733,7 +733,7 @@
     },
     {
      "tool": "logs-oidc-rp",
-     "text": "2026-06-14T02:14:01.239Z 2026-06-14 02:14:01,239 INFO oidc-rp event=oidc_authorize_redirect redirect_uri=https://lab.example:8182/auth/callback"
+     "text": "2026-06-14T02:14:01.437Z 2026-06-14 02:14:01,435 INFO oidc-rp event=oidc_authorize_redirect redirect_uri=https://lab.example:8182/auth/callback"
     },
     {
      "tool": "recent-changes",
@@ -834,7 +834,7 @@
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:30.986Z 2026-06-14 02:14:30,986 WARN  [org.keycloak.events] (executor-thread-245) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"null\", ipAddress=\"198.51.100.1\", error=\"expired_code\", code_id=\"<id-1>\""
+     "text": "2026-06-14T02:14:30.998Z 2026-06-14 02:14:30,998 WARN  [org.keycloak.events] (executor-thread-9) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"null\", ipAddress=\"198.51.100.1\", error=\"expired_code\", code_id=\"<id-29>\""
     }
    ]
   },
@@ -927,7 +927,7 @@
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:30.986Z 2026-06-14 02:14:30,986 WARN  [org.keycloak.events] (executor-thread-245) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"null\", ipAddress=\"198.51.100.1\", error=\"expired_code\", code_id=\"<id-1>\""
+     "text": "2026-06-14T02:14:30.998Z 2026-06-14 02:14:30,998 WARN  [org.keycloak.events] (executor-thread-9) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"null\", ipAddress=\"198.51.100.1\", error=\"expired_code\", code_id=\"<id-29>\""
     }
    ]
   },
@@ -967,7 +967,7 @@
     "Which certificate is the application complaining about: the website connection or the sign-in response?",
     "Read trusted-keys and the Staff Portal error in logs-saml-sp. Compare the pinned signing certificate’s expiry with the login time, not merely the certificates in the metadata.",
     "Runbook: 01 · Expired IdP signing certificate (SAML). Follow Fix steps 1 and 2: activate a new valid IdP signing key, retire the expired and fallback keys, then re-pin the certificate at the SP.",
-    "trusted-keys: \"SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:53Z (expired, 6 s (0.0 d) before the login)\" The pinned certificate has expired. Rotate the IdP signing key and update the SP pin together; the assertion timing is not the problem."
+    "trusted-keys: \"SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:42Z (expired, 17 s (0.0 d) before the login)\" The pinned certificate has expired. Rotate the IdP signing key and update the SP pin together; the assertion timing is not the problem."
    ],
    "fixes": [
     {
@@ -1008,15 +1008,15 @@
    "evidence": [
     {
      "tool": "user-report",
-     "text": "IdP signing certificate expired on 2026-06-14 02:13:53 UTC; the SP has no valid IdP certificate pinned"
+     "text": "IdP signing certificate expired on 2026-06-14 02:13:42 UTC; the SP has no valid IdP certificate pinned"
     },
     {
      "tool": "trusted-keys",
-     "text": "SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:53Z (expired, 6 s (0.0 d) before the login)"
+     "text": "SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:42Z (expired, 17 s (0.0 d) before the login)"
     },
     {
      "tool": "trusted-keys",
-     "text": "IdP metadata signing certificate 1 notAfter=2036-06-14T02:14:01Z (valid, 315619202 s (3653.0 d) after the login)"
+     "text": "IdP metadata signing certificate 1 notAfter=2036-06-14T02:13:49Z (valid, 315619190 s (3653.0 d) after the login)"
     },
     {
      "tool": "user-report",
@@ -1060,7 +1060,7 @@
     "Are the dates for the login response itself wrong, or for the credential used to trust it?",
     "Read trusted-keys and the Staff Portal error in logs-saml-sp. Compare the pinned signing certificate’s expiry with the login time, not merely the certificates in the metadata.",
     "Runbook: 01 · Expired IdP signing certificate (SAML). Follow Fix steps 1 and 2: activate a new valid IdP signing key, retire the expired and fallback keys, then re-pin the certificate at the SP.",
-    "trusted-keys: \"SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:53Z (expired, 6 s (0.0 d) before the login)\" The pinned certificate has expired. Rotate the IdP signing key and update the SP pin together; the assertion timing is not the problem."
+    "trusted-keys: \"SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:42Z (expired, 17 s (0.0 d) before the login)\" The pinned certificate has expired. Rotate the IdP signing key and update the SP pin together; the assertion timing is not the problem."
    ],
    "fixes": [
     {
@@ -1101,15 +1101,15 @@
    "evidence": [
     {
      "tool": "user-report",
-     "text": "IdP signing certificate expired on 2026-06-14 02:13:53 UTC; the SP has no valid IdP certificate pinned"
+     "text": "IdP signing certificate expired on 2026-06-14 02:13:42 UTC; the SP has no valid IdP certificate pinned"
     },
     {
      "tool": "trusted-keys",
-     "text": "SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:53Z (expired, 6 s (0.0 d) before the login)"
+     "text": "SAML app's pinned IdP signing certificate 1 notAfter=2026-06-14T02:13:42Z (expired, 17 s (0.0 d) before the login)"
     },
     {
      "tool": "trusted-keys",
-     "text": "IdP metadata signing certificate 1 notAfter=2036-06-14T02:14:01Z (valid, 315619202 s (3653.0 d) after the login)"
+     "text": "IdP metadata signing certificate 1 notAfter=2036-06-14T02:13:49Z (valid, 315619190 s (3653.0 d) after the login)"
     },
     {
      "tool": "user-report",
@@ -1153,7 +1153,7 @@
     "What does a changing verification code depend on besides the account it belongs to?",
     "Compare the authenticator and Keycloak offsets in the clock tool, then confirm the failure at the one-time code step in user-report.",
     "Runbook: 20 · One-time codes rejected: authenticator clock drift (TOTP). Follow Fix, Phone: turn on automatic date and time on the phone, or synchronise its clock, and sign in again with a fresh code.",
-    "clock: \"authenticator 2026-06-14T02:17:08Z host 2026-06-14T02:14:07Z offset +181 s\" Keycloak is at offset +0 s, while Grace’s phone is about three minutes fast. Enable automatic date and time on her phone, then try a fresh code."
+    "clock: \"authenticator 2026-06-14T02:17:08Z host 2026-06-14T02:14:08Z offset +180 s\" Keycloak is at offset +0 s, while Grace’s phone is about three minutes fast. Enable automatic date and time on her phone, then try a fresh code."
    ],
    "fixes": [
     {
@@ -1202,11 +1202,11 @@
     },
     {
      "tool": "clock",
-     "text": "authenticator 2026-06-14T02:17:07Z host 2026-06-14T02:14:07Z offset +180 s"
+     "text": "authenticator 2026-06-14T02:17:08Z host 2026-06-14T02:14:08Z offset +180 s"
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.881Z 2026-06-14 02:14:01,877 WARN  [org.keycloak.events] (executor-thread-258) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", selected_credential_id=\"<id-2>\", code_id=\"<id-1>\""
+     "text": "2026-06-14T02:14:02.279Z 2026-06-14 02:14:02,277 WARN  [org.keycloak.events] (executor-thread-19) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", selected_credential_id=\"<id-30>\", code_id=\"<id-29>\""
     }
    ]
   },
@@ -1246,7 +1246,7 @@
     "If the number is current on the phone, is it necessarily current at the sign-in service?",
     "Compare the authenticator and Keycloak offsets in the clock tool, then confirm the failure at the one-time code step in user-report.",
     "Runbook: 20 · One-time codes rejected: authenticator clock drift (TOTP). Follow Fix, Phone: turn on automatic date and time on the phone, or synchronise its clock, and sign in again with a fresh code.",
-    "clock: \"authenticator 2026-06-14T02:17:08Z host 2026-06-14T02:14:07Z offset +181 s\" Keycloak is at offset +0 s, while Grace’s phone is about three minutes fast. Enable automatic date and time on her phone, then try a fresh code."
+    "clock: \"authenticator 2026-06-14T02:17:08Z host 2026-06-14T02:14:08Z offset +180 s\" Keycloak is at offset +0 s, while Grace’s phone is about three minutes fast. Enable automatic date and time on her phone, then try a fresh code."
    ],
    "fixes": [
     {
@@ -1295,11 +1295,11 @@
     },
     {
      "tool": "clock",
-     "text": "authenticator 2026-06-14T02:17:07Z host 2026-06-14T02:14:07Z offset +180 s"
+     "text": "authenticator 2026-06-14T02:17:08Z host 2026-06-14T02:14:08Z offset +180 s"
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.881Z 2026-06-14 02:14:01,877 WARN  [org.keycloak.events] (executor-thread-258) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", selected_credential_id=\"<id-2>\", code_id=\"<id-1>\""
+     "text": "2026-06-14T02:14:02.279Z 2026-06-14 02:14:02,277 WARN  [org.keycloak.events] (executor-thread-19) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", selected_credential_id=\"<id-30>\", code_id=\"<id-29>\""
     }
    ]
   },
@@ -1339,7 +1339,7 @@
     "Is the VPN getting a rejection, or no reply at all?",
     "Compare radius-test with logs-radius and recent-changes. A timeout at the NAS is not proof that the server never received the request.",
     "Runbook: 05 · RADIUS shared secret mismatch. Follow Fix steps 1 and 2: determine the known-good shared secret, then set the NAS to match the RADIUS client entry.",
-    "logs-radius: \"2026-06-14T02:13:59.322Z Sun Jun 14 02:13:59 2026 : Info: Dropping packet without response because of error: Received packet from 192.0.2.14 with invalid Message-Authenticator!  (Shared secret is incorrect.) (from client nas)\" The server explicitly reports an incorrect shared secret. Restore the NAS secret from the authorised source so it matches the server’s client entry."
+    "logs-radius: \"2026-06-14T02:14:00.135Z Sun Jun 14 02:14:00 2026 : Info: Dropping packet without response because of error: Received packet from 192.0.2.14 with invalid Message-Authenticator!  (Shared secret is incorrect.) (from client nas)\" The server explicitly reports an incorrect shared secret. Restore the NAS secret from the authorised source so it matches the server’s client entry."
    ],
    "fixes": [
     {
@@ -1388,7 +1388,7 @@
     },
     {
      "tool": "logs-radius",
-     "text": "2026-06-14T02:13:59.748Z Sun Jun 14 02:13:59 2026 : Info: Dropping packet without response because of error: Received packet from 192.0.2.14 with invalid Message-Authenticator!  (Shared secret is incorrect.) (from client nas)"
+     "text": "2026-06-14T02:14:00.135Z Sun Jun 14 02:14:00 2026 : Info: Dropping packet without response because of error: Received packet from 192.0.2.14 with invalid Message-Authenticator!  (Shared secret is incorrect.) (from client nas)"
     },
     {
      "tool": "recent-changes",
@@ -1432,7 +1432,7 @@
     "Could the authentication server receive a request and deliberately choose not to reply?",
     "Compare radius-test with logs-radius and recent-changes. A timeout at the NAS is not proof that the server never received the request.",
     "Runbook: 05 · RADIUS shared secret mismatch. Follow Fix steps 1 and 2: determine the known-good shared secret, then set the NAS to match the RADIUS client entry.",
-    "logs-radius: \"2026-06-14T02:13:59.322Z Sun Jun 14 02:13:59 2026 : Info: Dropping packet without response because of error: Received packet from 192.0.2.14 with invalid Message-Authenticator!  (Shared secret is incorrect.) (from client nas)\" The server explicitly reports an incorrect shared secret. Restore the NAS secret from the authorised source so it matches the server’s client entry."
+    "logs-radius: \"2026-06-14T02:14:00.135Z Sun Jun 14 02:14:00 2026 : Info: Dropping packet without response because of error: Received packet from 192.0.2.14 with invalid Message-Authenticator!  (Shared secret is incorrect.) (from client nas)\" The server explicitly reports an incorrect shared secret. Restore the NAS secret from the authorised source so it matches the server’s client entry."
    ],
    "fixes": [
     {
@@ -1481,7 +1481,7 @@
     },
     {
      "tool": "logs-radius",
-     "text": "2026-06-14T02:13:59.748Z Sun Jun 14 02:13:59 2026 : Info: Dropping packet without response because of error: Received packet from 192.0.2.14 with invalid Message-Authenticator!  (Shared secret is incorrect.) (from client nas)"
+     "text": "2026-06-14T02:14:00.135Z Sun Jun 14 02:14:00 2026 : Info: Dropping packet without response because of error: Received packet from 192.0.2.14 with invalid Message-Authenticator!  (Shared secret is incorrect.) (from client nas)"
     },
     {
      "tool": "recent-changes",
@@ -1570,7 +1570,7 @@
     },
     {
      "tool": "logs-api",
-     "text": "2026-06-14T02:14:01.663Z 2026-06-14 02:14:01,662 INFO api event=api_request_ok sub=<user:alice> azp=oidc-rp iat=2026-06-14T02:14:01Z exp=2026-06-14T02:19:01Z origin=https://lab.example:8182 cors_allow_origin=https://lab.example:8182/"
+     "text": "2026-06-14T02:14:02.003Z 2026-06-14 02:14:02,003 INFO api event=api_request_ok sub=<user:alice> azp=oidc-rp iat=2026-06-14T02:14:01Z exp=2026-06-14T02:19:01Z origin=https://lab.example:8182 cors_allow_origin=https://lab.example:8182/"
     },
     {
      "tool": "browser-console",
@@ -1663,7 +1663,7 @@
     },
     {
      "tool": "logs-api",
-     "text": "2026-06-14T02:14:01.663Z 2026-06-14 02:14:01,662 INFO api event=api_request_ok sub=<user:alice> azp=oidc-rp iat=2026-06-14T02:14:01Z exp=2026-06-14T02:19:01Z origin=https://lab.example:8182 cors_allow_origin=https://lab.example:8182/"
+     "text": "2026-06-14T02:14:02.003Z 2026-06-14 02:14:02,003 INFO api event=api_request_ok sub=<user:alice> azp=oidc-rp iat=2026-06-14T02:14:01Z exp=2026-06-14T02:19:01Z origin=https://lab.example:8182 cors_allow_origin=https://lab.example:8182/"
     },
     {
      "tool": "browser-console",
@@ -1764,7 +1764,7 @@
     },
     {
      "tool": "logs-squid",
-     "text": "2026-06-14T02:14:00.917Z 2026/06/14 02:14:00| ERROR: Cannot accept a TLS connection"
+     "text": "2026-06-14T02:14:00.989Z 2026/06/14 02:14:00| ERROR: Cannot accept a TLS connection"
     }
    ]
   },
@@ -1857,7 +1857,7 @@
     },
     {
      "tool": "logs-squid",
-     "text": "2026-06-14T02:14:00.917Z 2026/06/14 02:14:00| ERROR: Cannot accept a TLS connection"
+     "text": "2026-06-14T02:14:00.989Z 2026/06/14 02:14:00| ERROR: Cannot accept a TLS connection"
     }
    ]
   },
@@ -1938,7 +1938,7 @@
    "evidence": [
     {
      "tool": "clock",
-     "text": "keycloak 2026-06-14T02:14:06Z host 2026-06-14T02:14:05Z offset +1 s"
+     "text": "keycloak 2026-06-14T02:14:06Z host 2026-06-14T02:14:06Z offset +0 s"
     },
     {
      "tool": "clock",
@@ -1946,7 +1946,7 @@
     },
     {
      "tool": "logs-saml-sp",
-     "text": "2026-06-14T02:14:01.892Z 2026-06-14 02:24:01,891 WARNING saml-sp event=saml_login_failed reason=invalid_response error='Could not validate timestamp: expired. Check system clock.' detail='errors=invalid_response sp_clock=2026-06-14 02:24:01 UTC' sp_clock_minus_issue_instant='+600 s'"
+     "text": "2026-06-14T02:14:01.952Z 2026-06-14 02:24:01,952 WARNING saml-sp event=saml_login_failed reason=invalid_response error='Could not validate timestamp: expired. Check system clock.' detail='errors=invalid_response sp_clock=2026-06-14 02:24:01 UTC' sp_clock_minus_issue_instant='+600 s'"
     },
     {
      "tool": "token",
@@ -2031,7 +2031,7 @@
    "evidence": [
     {
      "tool": "clock",
-     "text": "keycloak 2026-06-14T02:14:06Z host 2026-06-14T02:14:05Z offset +1 s"
+     "text": "keycloak 2026-06-14T02:14:06Z host 2026-06-14T02:14:06Z offset +0 s"
     },
     {
      "tool": "clock",
@@ -2039,7 +2039,7 @@
     },
     {
      "tool": "logs-saml-sp",
-     "text": "2026-06-14T02:14:01.892Z 2026-06-14 02:24:01,891 WARNING saml-sp event=saml_login_failed reason=invalid_response error='Could not validate timestamp: expired. Check system clock.' detail='errors=invalid_response sp_clock=2026-06-14 02:24:01 UTC' sp_clock_minus_issue_instant='+600 s'"
+     "text": "2026-06-14T02:14:01.952Z 2026-06-14 02:24:01,952 WARNING saml-sp event=saml_login_failed reason=invalid_response error='Could not validate timestamp: expired. Check system clock.' detail='errors=invalid_response sp_clock=2026-06-14 02:24:01 UTC' sp_clock_minus_issue_instant='+600 s'"
     },
     {
      "tool": "token",
@@ -2132,7 +2132,7 @@
     },
     {
      "tool": "logs-radius",
-     "text": "2026-06-14T02:14:00.360Z Sun Jun 14 02:14:00 2026 : Auth: Challenge sent: [heidi] (from client nas port 0)"
+     "text": "2026-06-14T02:13:59.788Z Sun Jun 14 02:13:59 2026 : Auth: Challenge sent: [heidi] (from client nas port 0)"
     },
     {
      "tool": "recent-changes",
@@ -2225,7 +2225,7 @@
     },
     {
      "tool": "logs-radius",
-     "text": "2026-06-14T02:14:00.360Z Sun Jun 14 02:14:00 2026 : Auth: Challenge sent: [heidi] (from client nas port 0)"
+     "text": "2026-06-14T02:13:59.788Z Sun Jun 14 02:13:59 2026 : Auth: Challenge sent: [heidi] (from client nas port 0)"
     },
     {
      "tool": "recent-changes",
@@ -2314,11 +2314,11 @@
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:00.846Z 198.51.100.250 \"GET / HTTP/1.1\" 400 610 host=lab.example:8189 client_dn=\"CN=partner-client\" client_not_after=\"Jun 13 02:13:55 2026 GMT\" ssl_client_verify=FAILED:certificate has expired"
+     "text": "2026-06-14T02:14:00.831Z 198.51.100.250 \"GET / HTTP/1.1\" 400 610 host=lab.example:8189 client_dn=\"CN=partner-client\" client_not_after=\"Jun 13 02:13:40 2026 GMT\" ssl_client_verify=FAILED:certificate has expired"
     },
     {
      "tool": "trusted-keys",
-     "text": "Partner system's client certificate notAfter=2026-06-13T02:13:55Z (expired, 86404 s (1.0 d) before the login)"
+     "text": "Partner system's client certificate notAfter=2026-06-13T02:13:40Z (expired, 86419 s (1.0 d) before the login)"
     },
     {
      "tool": "trusted-keys",
@@ -2407,11 +2407,11 @@
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:00.846Z 198.51.100.250 \"GET / HTTP/1.1\" 400 610 host=lab.example:8189 client_dn=\"CN=partner-client\" client_not_after=\"Jun 13 02:13:55 2026 GMT\" ssl_client_verify=FAILED:certificate has expired"
+     "text": "2026-06-14T02:14:00.831Z 198.51.100.250 \"GET / HTTP/1.1\" 400 610 host=lab.example:8189 client_dn=\"CN=partner-client\" client_not_after=\"Jun 13 02:13:40 2026 GMT\" ssl_client_verify=FAILED:certificate has expired"
     },
     {
      "tool": "trusted-keys",
-     "text": "Partner system's client certificate notAfter=2026-06-13T02:13:55Z (expired, 86404 s (1.0 d) before the login)"
+     "text": "Partner system's client certificate notAfter=2026-06-13T02:13:40Z (expired, 86419 s (1.0 d) before the login)"
     },
     {
      "tool": "trusted-keys",
@@ -2496,19 +2496,19 @@
    "evidence": [
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:01.204Z GET https://lab.example:8185/ -> 502"
+     "text": "2026-06-14T02:14:01.186Z GET https://lab.example:8185/ -> 502"
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.224Z 2026/06/14 02:14:01 [error] 82647#82647: *14059 upstream prematurely closed connection while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET / HTTP/1.1\", upstream: \"http://192.0.2.19:8182/\", host: \"lab.example:8185\""
+     "text": "2026-06-14T02:14:01.201Z 2026/06/14 02:14:01 [error] 32#32: *4 upstream prematurely closed connection while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET / HTTP/1.1\", upstream: \"http://192.0.2.19:8182/\", host: \"lab.example:8185\""
     },
     {
      "tool": "logs-oidc-rp-proxied",
-     "text": "2026-06-14T02:14:01.221Z [2026-06-14 02:14:01 +0000] [8] [WARNING] Invalid request from ip=192.0.2.21: [SSL: HTTP_REQUEST] http request (_ssl.c:1035)"
+     "text": "2026-06-14T02:14:01.200Z [2026-06-14 02:14:01 +0000] [7] [WARNING] Invalid request from ip=192.0.2.21: [SSL: HTTP_REQUEST] http request (_ssl.c:1035)"
     },
     {
      "tool": "compose-ps",
-     "text": "oidc-rp-proxied   running   Up 20 hours (healthy)"
+     "text": "oidc-rp-proxied   running   Up 50 minutes (healthy)"
     }
    ]
   },
@@ -2589,19 +2589,19 @@
    "evidence": [
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:01.204Z GET https://lab.example:8185/ -> 502"
+     "text": "2026-06-14T02:14:01.186Z GET https://lab.example:8185/ -> 502"
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.224Z 2026/06/14 02:14:01 [error] 82647#82647: *14059 upstream prematurely closed connection while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET / HTTP/1.1\", upstream: \"http://192.0.2.19:8182/\", host: \"lab.example:8185\""
+     "text": "2026-06-14T02:14:01.201Z 2026/06/14 02:14:01 [error] 32#32: *4 upstream prematurely closed connection while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET / HTTP/1.1\", upstream: \"http://192.0.2.19:8182/\", host: \"lab.example:8185\""
     },
     {
      "tool": "logs-oidc-rp-proxied",
-     "text": "2026-06-14T02:14:01.221Z [2026-06-14 02:14:01 +0000] [8] [WARNING] Invalid request from ip=192.0.2.21: [SSL: HTTP_REQUEST] http request (_ssl.c:1035)"
+     "text": "2026-06-14T02:14:01.200Z [2026-06-14 02:14:01 +0000] [7] [WARNING] Invalid request from ip=192.0.2.21: [SSL: HTTP_REQUEST] http request (_ssl.c:1035)"
     },
     {
      "tool": "compose-ps",
-     "text": "oidc-rp-proxied   running   Up 20 hours (healthy)"
+     "text": "oidc-rp-proxied   running   Up 50 minutes (healthy)"
     }
    ]
   },
@@ -2868,19 +2868,19 @@
    "evidence": [
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:01.085Z GET https://lab.example:8184/ -> 200"
+     "text": "2026-06-14T02:14:01.343Z GET https://lab.example:8184/ -> 200"
     },
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:01.198Z GET https://lab.example:8184/login -> 302 redirect https://lab.example:8183/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256"
+     "text": "2026-06-14T02:14:01.448Z GET https://lab.example:8184/login -> 302 redirect https://lab.example:8183/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256"
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.226Z 2026/06/14 02:14:01 [error] 82852#82852: *14118 upstream sent too big header while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\", upstream: \"https://192.0.2.12:8180/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***"
+     "text": "2026-06-14T02:14:01.472Z 2026/06/14 02:14:01 [error] 32#32: *3 upstream sent too big header while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\", upstream: \"https://192.0.2.12:8180/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***"
     },
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:01.205Z GET https://lab.example:8183/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 -> 502"
+     "text": "2026-06-14T02:14:01.456Z GET https://lab.example:8183/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 -> 502"
     }
    ]
   },
@@ -2961,19 +2961,19 @@
    "evidence": [
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:01.085Z GET https://lab.example:8184/ -> 200"
+     "text": "2026-06-14T02:14:01.343Z GET https://lab.example:8184/ -> 200"
     },
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:01.198Z GET https://lab.example:8184/login -> 302 redirect https://lab.example:8183/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256"
+     "text": "2026-06-14T02:14:01.448Z GET https://lab.example:8184/login -> 302 redirect https://lab.example:8183/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256"
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.226Z 2026/06/14 02:14:01 [error] 82852#82852: *14118 upstream sent too big header while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\", upstream: \"https://192.0.2.12:8180/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***"
+     "text": "2026-06-14T02:14:01.472Z 2026/06/14 02:14:01 [error] 32#32: *3 upstream sent too big header while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\", upstream: \"https://192.0.2.12:8180/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***"
     },
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:01.205Z GET https://lab.example:8183/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 -> 502"
+     "text": "2026-06-14T02:14:01.456Z GET https://lab.example:8183/realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 -> 502"
     }
    ]
   },
@@ -3054,15 +3054,15 @@
    "evidence": [
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:00.903Z GET https://lab.example:8187/ -> 302 redirect https://lab.example:8187/"
+     "text": "2026-06-14T02:14:01.463Z GET https://lab.example:8187/ -> 302 redirect https://lab.example:8187/"
     },
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:00.903Z GET https://lab.example:8187/ -> 302 redirect https://lab.example:8187/"
+     "text": "2026-06-14T02:14:01.463Z GET https://lab.example:8187/ -> 302 redirect https://lab.example:8187/"
     },
     {
      "tool": "logs-oidc-rp-edge",
-     "text": "2026-06-14T02:14:00.934Z 2026-06-14 02:14:00,934 INFO oidc-rp event=force_https path=/ scheme=http x_forwarded_proto=-"
+     "text": "2026-06-14T02:14:01.497Z 2026-06-14 02:14:01,496 INFO oidc-rp event=force_https path=/ scheme=http x_forwarded_proto=-"
     },
     {
      "tool": "user-report",
@@ -3147,15 +3147,15 @@
    "evidence": [
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:00.903Z GET https://lab.example:8187/ -> 302 redirect https://lab.example:8187/"
+     "text": "2026-06-14T02:14:01.463Z GET https://lab.example:8187/ -> 302 redirect https://lab.example:8187/"
     },
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:00.903Z GET https://lab.example:8187/ -> 302 redirect https://lab.example:8187/"
+     "text": "2026-06-14T02:14:01.463Z GET https://lab.example:8187/ -> 302 redirect https://lab.example:8187/"
     },
     {
      "tool": "logs-oidc-rp-edge",
-     "text": "2026-06-14T02:14:00.934Z 2026-06-14 02:14:00,934 INFO oidc-rp event=force_https path=/ scheme=http x_forwarded_proto=-"
+     "text": "2026-06-14T02:14:01.497Z 2026-06-14 02:14:01,496 INFO oidc-rp event=force_https path=/ scheme=http x_forwarded_proto=-"
     },
     {
      "tool": "user-report",
@@ -3244,7 +3244,7 @@
     },
     {
      "tool": "logs-api",
-     "text": "2026-06-14T02:14:16.970Z 2026-06-14 02:14:16,969 WARNING api event=api_token_rejected error=invalid_token error_description='The access token expired at 2026-06-14T02:14:11Z' sub=<user:alice> azp=oidc-rp aud='idlab-api account' iss=https://lab.example:8180/realms/idlab iat=2026-06-14T02:14:01Z exp=2026-06-14T02:14:11Z"
+     "text": "2026-06-14T02:14:16.553Z 2026-06-14 02:14:16,552 WARNING api event=api_token_rejected error=invalid_token error_description='The access token expired at 2026-06-14T02:14:11Z' sub=<user:alice> azp=oidc-rp aud='idlab-api account' iss=https://lab.example:8180/realms/idlab iat=2026-06-14T02:14:01Z exp=2026-06-14T02:14:11Z"
     },
     {
      "tool": "recent-changes",
@@ -3252,7 +3252,7 @@
     },
     {
      "tool": "clock",
-     "text": "api 2026-06-14T02:14:22Z host 2026-06-14T02:14:21Z offset +1 s"
+     "text": "api 2026-06-14T02:14:21Z host 2026-06-14T02:14:21Z offset +0 s"
     }
    ]
   },
@@ -3337,7 +3337,7 @@
     },
     {
      "tool": "logs-api",
-     "text": "2026-06-14T02:14:16.970Z 2026-06-14 02:14:16,969 WARNING api event=api_token_rejected error=invalid_token error_description='The access token expired at 2026-06-14T02:14:11Z' sub=<user:alice> azp=oidc-rp aud='idlab-api account' iss=https://lab.example:8180/realms/idlab iat=2026-06-14T02:14:01Z exp=2026-06-14T02:14:11Z"
+     "text": "2026-06-14T02:14:16.553Z 2026-06-14 02:14:16,552 WARNING api event=api_token_rejected error=invalid_token error_description='The access token expired at 2026-06-14T02:14:11Z' sub=<user:alice> azp=oidc-rp aud='idlab-api account' iss=https://lab.example:8180/realms/idlab iat=2026-06-14T02:14:01Z exp=2026-06-14T02:14:11Z"
     },
     {
      "tool": "recent-changes",
@@ -3345,7 +3345,7 @@
     },
     {
      "tool": "clock",
-     "text": "api 2026-06-14T02:14:22Z host 2026-06-14T02:14:21Z offset +1 s"
+     "text": "api 2026-06-14T02:14:21Z host 2026-06-14T02:14:21Z offset +0 s"
     }
    ]
   },
@@ -3430,15 +3430,15 @@
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:13:42.631Z 2026-06-14 02:13:42,631 WARN  [org.keycloak.events] (executor-thread-245) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", selected_credential_id=\"<id-2>\", code_id=\"<id-1>\""
+     "text": "2026-06-14T02:13:28.000Z 2026-06-14 02:13:28,000 WARN  [org.keycloak.events] (executor-thread-19) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", selected_credential_id=\"<id-2>\", code_id=\"<id-1>\""
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:13:56.415Z 2026-06-14 02:13:56,414 INFO  [org.keycloak.events] (kc-bruteforce-675-2) type=\"USER_DISABLED_BY_TEMPORARY_LOCKOUT\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"null\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", reason=\"brute_force_attack detected\", num_failures=\"5\", not_before=\"2026-06-14T02:18:56\""
+     "text": "2026-06-14T02:13:41.745Z 2026-06-14 02:13:41,745 INFO  [org.keycloak.events] (kc-bruteforce-1-20) type=\"USER_DISABLED_BY_TEMPORARY_LOCKOUT\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"null\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", reason=\"brute_force_attack detected\", num_failures=\"5\", not_before=\"2026-06-14T02:18:41\""
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.871Z 2026-06-14 02:14:01,871 WARN  [org.keycloak.events] (executor-thread-250) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"user_temporarily_disabled\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", code_id=\"<id-7>\", username=\"grace\""
+     "text": "2026-06-14T02:14:01.962Z 2026-06-14 02:14:01,960 WARN  [org.keycloak.events] (executor-thread-18) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"user_temporarily_disabled\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", code_id=\"<id-35>\", username=\"grace\""
     }
    ]
   },
@@ -3523,15 +3523,15 @@
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:13:42.631Z 2026-06-14 02:13:42,631 WARN  [org.keycloak.events] (executor-thread-245) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", selected_credential_id=\"<id-2>\", code_id=\"<id-1>\""
+     "text": "2026-06-14T02:13:28.000Z 2026-06-14 02:13:28,000 WARN  [org.keycloak.events] (executor-thread-19) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"invalid_user_credentials\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", selected_credential_id=\"<id-2>\", code_id=\"<id-1>\""
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:13:56.415Z 2026-06-14 02:13:56,414 INFO  [org.keycloak.events] (kc-bruteforce-675-2) type=\"USER_DISABLED_BY_TEMPORARY_LOCKOUT\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"null\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", reason=\"brute_force_attack detected\", num_failures=\"5\", not_before=\"2026-06-14T02:18:56\""
+     "text": "2026-06-14T02:13:41.745Z 2026-06-14 02:13:41,745 INFO  [org.keycloak.events] (kc-bruteforce-1-20) type=\"USER_DISABLED_BY_TEMPORARY_LOCKOUT\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"null\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", reason=\"brute_force_attack detected\", num_failures=\"5\", not_before=\"2026-06-14T02:18:41\""
     },
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.871Z 2026-06-14 02:14:01,871 WARN  [org.keycloak.events] (executor-thread-250) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"user_temporarily_disabled\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", code_id=\"<id-7>\", username=\"grace\""
+     "text": "2026-06-14T02:14:01.962Z 2026-06-14 02:14:01,960 WARN  [org.keycloak.events] (executor-thread-18) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:grace>\", ipAddress=\"198.51.100.1\", error=\"user_temporarily_disabled\", auth_method=\"openid-connect\", auth_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", code_id=\"<id-35>\", username=\"grace\""
     }
    ]
   },
@@ -3611,11 +3611,11 @@
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.489Z 2026/06/14 02:14:01 [info] 1447#1447: *13997 client sent no required SSL certificate while reading client request headers, client: 198.51.100.4, server: , request: \"GET / HTTP/1.1\", host: \"lab.example:8189\""
+     "text": "2026-06-14T02:14:01.141Z 2026/06/14 02:14:01 [info] 31#31: *5 client sent no required SSL certificate while reading client request headers, client: 198.51.100.4, server: , request: \"GET / HTTP/1.1\", host: \"lab.example:8189\""
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.490Z 198.51.100.4 \"GET / HTTP/1.1\" 400 632 host=lab.example:8189 client_dn=\"-\" client_not_after=\"-\" ssl_client_verify=NONE"
+     "text": "2026-06-14T02:14:01.142Z 198.51.100.4 \"GET / HTTP/1.1\" 400 632 host=lab.example:8189 client_dn=\"-\" client_not_after=\"-\" ssl_client_verify=NONE"
     },
     {
      "tool": "trusted-keys",
@@ -3699,11 +3699,11 @@
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.489Z 2026/06/14 02:14:01 [info] 1447#1447: *13997 client sent no required SSL certificate while reading client request headers, client: 198.51.100.4, server: , request: \"GET / HTTP/1.1\", host: \"lab.example:8189\""
+     "text": "2026-06-14T02:14:01.141Z 2026/06/14 02:14:01 [info] 31#31: *5 client sent no required SSL certificate while reading client request headers, client: 198.51.100.4, server: , request: \"GET / HTTP/1.1\", host: \"lab.example:8189\""
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.490Z 198.51.100.4 \"GET / HTTP/1.1\" 400 632 host=lab.example:8189 client_dn=\"-\" client_not_after=\"-\" ssl_client_verify=NONE"
+     "text": "2026-06-14T02:14:01.142Z 198.51.100.4 \"GET / HTTP/1.1\" 400 632 host=lab.example:8189 client_dn=\"-\" client_not_after=\"-\" ssl_client_verify=NONE"
     },
     {
      "tool": "trusted-keys",
@@ -3788,19 +3788,19 @@
    "evidence": [
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.754Z 2026-06-14 02:14:01,753 INFO  [org.keycloak.events] (executor-thread-251) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp-proxied\", userId=\"<user:alice>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.4\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8185/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", username=\"alice\", response_mode=\"query\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-2>\""
+     "text": "2026-06-14T02:14:01.956Z 2026-06-14 02:14:01,956 INFO  [org.keycloak.events] (executor-thread-21) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp-proxied\", userId=\"<user:alice>\", sessionId=\"<id-25>\", ipAddress=\"198.51.100.4\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8185/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-25>\", username=\"alice\", response_mode=\"query\", authSessionParentId=\"<id-25>\", authSessionTabId=\"<id-26>\""
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:06.763Z 2026/06/14 02:14:06 [error] 82800#82800: *14097 upstream timed out (110: Operation timed out) while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** HTTP/1.1\", upstream: \"https://192.0.2.19:8182/auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=***\", host: \"lab.example:8185\""
+     "text": "2026-06-14T02:14:06.967Z 2026/06/14 02:14:06 [error] 31#31: *4 upstream timed out (110: Operation timed out) while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** HTTP/1.1\", upstream: \"https://192.0.2.19:8182/auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=***\", host: \"lab.example:8185\""
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:06.763Z 198.51.100.4 \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** HTTP/1.1\" 504 562 host=lab.example:8185 upstream=192.0.2.19:8182 upstream_status=504 request_time=5.003 upstream_time=5.002"
+     "text": "2026-06-14T02:14:06.967Z 198.51.100.4 \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** HTTP/1.1\" 504 562 host=lab.example:8185 upstream=192.0.2.19:8182 upstream_status=504 request_time=5.003 upstream_time=5.003"
     },
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:01.756Z GET https://lab.example:8185/auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** -> 504"
+     "text": "2026-06-14T02:14:01.959Z GET https://lab.example:8185/auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** -> 504"
     }
    ]
   },
@@ -3840,7 +3840,7 @@
     "Does a timeout tell you who was waiting, or only that somebody ran out of patience?",
     "Use Browser network log (HAR summary) to identify the failing callback, then read its timing and upstream fields in Reverse proxy (nginx) log.",
     "Runbook: 07 · Reverse proxy: 504 Gateway Time-out. Follow Fix step 1: find what the application is waiting on using its logs and traces around the slow callback, then fix the slowness before changing timeouts.",
-    "Reverse proxy (nginx) log: “upstream_status=504 request_time=5.003 upstream_time=5.002”. Keycloak accepted Alice’s login, but the callback exceeded the proxy wait. Investigate and remove the callback delay, then test a new login through the reverse proxy."
+    "Reverse proxy (nginx) log: “upstream_status=504 request_time=5.003 upstream_time=5.003”. Keycloak accepted Alice’s login, but the callback exceeded the proxy wait. Investigate and remove the callback delay, then test a new login through the reverse proxy."
    ],
    "fixes": [
     {
@@ -3881,19 +3881,19 @@
    "evidence": [
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.754Z 2026-06-14 02:14:01,753 INFO  [org.keycloak.events] (executor-thread-251) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp-proxied\", userId=\"<user:alice>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.4\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8185/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-1>\", username=\"alice\", response_mode=\"query\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-2>\""
+     "text": "2026-06-14T02:14:01.956Z 2026-06-14 02:14:01,956 INFO  [org.keycloak.events] (executor-thread-21) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp-proxied\", userId=\"<user:alice>\", sessionId=\"<id-25>\", ipAddress=\"198.51.100.4\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8185/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-25>\", username=\"alice\", response_mode=\"query\", authSessionParentId=\"<id-25>\", authSessionTabId=\"<id-26>\""
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:06.763Z 2026/06/14 02:14:06 [error] 82800#82800: *14097 upstream timed out (110: Operation timed out) while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** HTTP/1.1\", upstream: \"https://192.0.2.19:8182/auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=***\", host: \"lab.example:8185\""
+     "text": "2026-06-14T02:14:06.967Z 2026/06/14 02:14:06 [error] 31#31: *4 upstream timed out (110: Operation timed out) while reading response header from upstream, client: 198.51.100.4, server: , request: \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** HTTP/1.1\", upstream: \"https://192.0.2.19:8182/auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=***\", host: \"lab.example:8185\""
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:06.763Z 198.51.100.4 \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** HTTP/1.1\" 504 562 host=lab.example:8185 upstream=192.0.2.19:8182 upstream_status=504 request_time=5.003 upstream_time=5.002"
+     "text": "2026-06-14T02:14:06.967Z 198.51.100.4 \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** HTTP/1.1\" 504 562 host=lab.example:8185 upstream=192.0.2.19:8182 upstream_status=504 request_time=5.003 upstream_time=5.003"
     },
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:01.756Z GET https://lab.example:8185/auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** -> 504"
+     "text": "2026-06-14T02:14:01.959Z GET https://lab.example:8185/auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8183%2Frealms%2Fidlab&code=*** -> 504"
     }
    ]
   },
@@ -3973,11 +3973,11 @@
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.310Z 198.51.100.4 \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\" 503 205 host=lab.example:8183 upstream=- upstream_status=- request_time=0.000 upstream_time=-"
+     "text": "2026-06-14T02:14:01.093Z 198.51.100.4 \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\" 503 205 host=lab.example:8183 upstream=- upstream_status=- request_time=0.000 upstream_time=-"
     },
     {
      "tool": "compose-ps",
-     "text": "keycloak          running   Up 44 hours (healthy)"
+     "text": "keycloak          running   Up About an hour (healthy)"
     },
     {
      "tool": "recent-changes",
@@ -4061,11 +4061,11 @@
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.310Z 198.51.100.4 \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\" 503 205 host=lab.example:8183 upstream=- upstream_status=- request_time=0.000 upstream_time=-"
+     "text": "2026-06-14T02:14:01.093Z 198.51.100.4 \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\" 503 205 host=lab.example:8183 upstream=- upstream_status=- request_time=0.000 upstream_time=-"
     },
     {
      "tool": "compose-ps",
-     "text": "keycloak          running   Up 44 hours (healthy)"
+     "text": "keycloak          running   Up About an hour (healthy)"
     },
     {
      "tool": "recent-changes",
@@ -4109,7 +4109,7 @@
     "Who is counting the requests, and are they counting password mistakes or ordinary page traffic?",
     "Look for the rejected POST and rate-limit message in Reverse proxy (nginx) log; check Recent changes for the affected limit.",
     "Runbook: 08 · Reverse proxy: 429 Too Many Requests. Follow Fix step 1: set a request rate and burst allowance that accommodate normal sign-ins, validate the nginx configuration and reload it.",
-    "Reverse proxy (nginx) log: “limiting requests, excess: 0.965 by zone \"kc_login\"”. The proxy is rejecting the ordinary password submission. Restore the previous reasonable rate and burst allowance for the login route and verify a fresh login."
+    "Reverse proxy (nginx) log: “limiting requests, excess: 0.970 by zone \"kc_login\"”. The proxy is rejecting the ordinary password submission. Restore the previous reasonable rate and burst allowance for the login route and verify a fresh login."
    ],
    "fixes": [
     {
@@ -4145,11 +4145,11 @@
    "evidence": [
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.328Z 2026/06/14 02:14:01 [error] 83021#83021: *14146 limiting requests, excess: 0.965 by zone \"kc_login\", client: 198.51.100.4, server: , request: \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-1>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\", host: \"lab.example:8183\""
+     "text": "2026-06-14T02:14:01.073Z 2026/06/14 02:14:01 [error] 33#33: *3 limiting requests, excess: 0.970 by zone \"kc_login\", client: 198.51.100.4, server: , request: \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-20>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\", host: \"lab.example:8183\""
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.329Z 198.51.100.4 \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-1>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\" 429 564 host=lab.example:8183 upstream=- upstream_status=- request_time=0.000 upstream_time=-"
+     "text": "2026-06-14T02:14:01.073Z 198.51.100.4 \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-20>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\" 429 564 host=lab.example:8183 upstream=- upstream_status=- request_time=0.000 upstream_time=-"
     },
     {
      "tool": "recent-changes",
@@ -4233,11 +4233,11 @@
    "evidence": [
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.328Z 2026/06/14 02:14:01 [error] 83021#83021: *14146 limiting requests, excess: 0.965 by zone \"kc_login\", client: 198.51.100.4, server: , request: \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-1>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\", host: \"lab.example:8183\""
+     "text": "2026-06-14T02:14:01.073Z 2026/06/14 02:14:01 [error] 33#33: *3 limiting requests, excess: 0.970 by zone \"kc_login\", client: 198.51.100.4, server: , request: \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-20>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\", host: \"lab.example:8183\""
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.329Z 198.51.100.4 \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-1>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\" 429 564 host=lab.example:8183 upstream=- upstream_status=- request_time=0.000 upstream_time=-"
+     "text": "2026-06-14T02:14:01.073Z 198.51.100.4 \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-20>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\" 429 564 host=lab.example:8183 upstream=- upstream_status=- request_time=0.000 upstream_time=-"
     },
     {
      "tool": "recent-changes",
@@ -4321,7 +4321,7 @@
    "evidence": [
     {
      "tool": "logs-squid",
-     "text": "2026-06-14T02:14:01.017Z 1781403242.016      0 192.0.2.17 TCP_DENIED/403 3331 CONNECT keycloak:8180 - HIER_NONE/- text/html"
+     "text": "2026-06-14T02:14:01.350Z 1781403241.723      0 192.0.2.17 TCP_DENIED/403 3331 CONNECT keycloak:8180 - HIER_NONE/- text/html"
     },
     {
      "tool": "user-report",
@@ -4409,7 +4409,7 @@
    "evidence": [
     {
      "tool": "logs-squid",
-     "text": "2026-06-14T02:14:01.017Z 1781403242.016      0 192.0.2.17 TCP_DENIED/403 3331 CONNECT keycloak:8180 - HIER_NONE/- text/html"
+     "text": "2026-06-14T02:14:01.350Z 1781403241.723      0 192.0.2.17 TCP_DENIED/403 3331 CONNECT keycloak:8180 - HIER_NONE/- text/html"
     },
     {
      "tool": "user-report",
@@ -4497,11 +4497,11 @@
    "evidence": [
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.136Z 2026-06-14 02:14:01,135 WARN  [org.keycloak.events] (executor-thread-251) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"null\", userId=\"null\", ipAddress=\"198.51.100.4\", error=\"invalid_authn_request\", reason=\"invalid_destination\""
+     "text": "2026-06-14T02:14:01.103Z 2026-06-14 02:14:01,102 WARN  [org.keycloak.events] (executor-thread-20) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"null\", userId=\"null\", ipAddress=\"198.51.100.4\", error=\"invalid_authn_request\", reason=\"invalid_destination\""
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.141Z 198.51.100.4 \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\" 400 3718 host=lab.example:8183 upstream=192.0.2.12:8180 upstream_status=400 request_time=0.013 upstream_time=0.013"
+     "text": "2026-06-14T02:14:01.106Z 198.51.100.4 \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\" 400 3718 host=lab.example:8183 upstream=192.0.2.12:8180 upstream_status=400 request_time=0.009 upstream_time=0.008"
     },
     {
      "tool": "recent-changes",
@@ -4585,11 +4585,11 @@
    "evidence": [
     {
      "tool": "keycloak-events",
-     "text": "2026-06-14T02:14:01.136Z 2026-06-14 02:14:01,135 WARN  [org.keycloak.events] (executor-thread-251) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"null\", userId=\"null\", ipAddress=\"198.51.100.4\", error=\"invalid_authn_request\", reason=\"invalid_destination\""
+     "text": "2026-06-14T02:14:01.103Z 2026-06-14 02:14:01,102 WARN  [org.keycloak.events] (executor-thread-20) type=\"LOGIN_ERROR\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"null\", userId=\"null\", ipAddress=\"198.51.100.4\", error=\"invalid_authn_request\", reason=\"invalid_destination\""
     },
     {
      "tool": "logs-proxy",
-     "text": "2026-06-14T02:14:01.141Z 198.51.100.4 \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\" 400 3718 host=lab.example:8183 upstream=192.0.2.12:8180 upstream_status=400 request_time=0.013 upstream_time=0.013"
+     "text": "2026-06-14T02:14:01.106Z 198.51.100.4 \"GET /realms/idlab/protocol/saml?SAMLRequest=***&RelayState=***&Signature=***&SigAlg=http%3A%2F%2Fwww.w3.org%2F2001%2F04%2Fxmldsig-more%23rsa-sha256 HTTP/1.1\" 400 3718 host=lab.example:8183 upstream=192.0.2.12:8180 upstream_status=400 request_time=0.009 upstream_time=0.008"
     },
     {
      "tool": "recent-changes",
@@ -4681,11 +4681,11 @@
     },
     {
      "tool": "logs-api",
-     "text": "2026-06-14T02:14:02.101Z 2026-06-14 02:14:02,101 WARNING api event=api_token_rejected error=invalid_token error_description='The access token audience (idlab-api-staging account) does not include idlab-api' sub=<user:alice> azp=oidc-rp aud='idlab-api-staging account' iss=https://lab.example:8180/realms/idlab iat=2026-06-14T02:14:01Z exp=2026-06-14T02:19:01Z"
+     "text": "2026-06-14T02:14:01.581Z 2026-06-14 02:14:01,581 WARNING api event=api_token_rejected error=invalid_token error_description='The access token audience (idlab-api-staging account) does not include idlab-api' sub=<user:alice> azp=oidc-rp aud='idlab-api-staging account' iss=https://lab.example:8180/realms/idlab iat=2026-06-14T02:14:01Z exp=2026-06-14T02:19:01Z"
     },
     {
      "tool": "logs-oidc-rp",
-     "text": "2026-06-14T02:14:02.103Z 2026-06-14 02:14:02,102 INFO oidc-rp event=api_call url=https://api:8188/v1/whoami status=401 www_authenticate='Bearer realm=\"idlab-api\", error=\"invalid_token\", error_description=\"The access token audience (idlab-api-staging account) does not include idlab-api\"'"
+     "text": "2026-06-14T02:14:01.582Z 2026-06-14 02:14:01,582 INFO oidc-rp event=api_call url=https://api:8188/v1/whoami status=401 www_authenticate='Bearer realm=\"idlab-api\", error=\"invalid_token\", error_description=\"The access token audience (idlab-api-staging account) does not include idlab-api\"'"
     }
    ]
   },
@@ -4769,11 +4769,11 @@
     },
     {
      "tool": "logs-api",
-     "text": "2026-06-14T02:14:02.101Z 2026-06-14 02:14:02,101 WARNING api event=api_token_rejected error=invalid_token error_description='The access token audience (idlab-api-staging account) does not include idlab-api' sub=<user:alice> azp=oidc-rp aud='idlab-api-staging account' iss=https://lab.example:8180/realms/idlab iat=2026-06-14T02:14:01Z exp=2026-06-14T02:19:01Z"
+     "text": "2026-06-14T02:14:01.581Z 2026-06-14 02:14:01,581 WARNING api event=api_token_rejected error=invalid_token error_description='The access token audience (idlab-api-staging account) does not include idlab-api' sub=<user:alice> azp=oidc-rp aud='idlab-api-staging account' iss=https://lab.example:8180/realms/idlab iat=2026-06-14T02:14:01Z exp=2026-06-14T02:19:01Z"
     },
     {
      "tool": "logs-oidc-rp",
-     "text": "2026-06-14T02:14:02.103Z 2026-06-14 02:14:02,102 INFO oidc-rp event=api_call url=https://api:8188/v1/whoami status=401 www_authenticate='Bearer realm=\"idlab-api\", error=\"invalid_token\", error_description=\"The access token audience (idlab-api-staging account) does not include idlab-api\"'"
+     "text": "2026-06-14T02:14:01.582Z 2026-06-14 02:14:01,582 INFO oidc-rp event=api_call url=https://api:8188/v1/whoami status=401 www_authenticate='Bearer realm=\"idlab-api\", error=\"invalid_token\", error_description=\"The access token audience (idlab-api-staging account) does not include idlab-api\"'"
     }
    ]
   },
@@ -4849,7 +4849,7 @@
    "evidence": [
     {
      "tool": "logs-squid",
-     "text": "2026-06-14T02:14:01.160Z 1781403242.160      0 192.0.2.17 TCP_DENIED/407 3413 CONNECT keycloak:8180 - HIER_NONE/- text/html"
+     "text": "2026-06-14T02:14:01.477Z 1781403242.113      0 192.0.2.17 TCP_DENIED/407 3413 CONNECT keycloak:8180 - HIER_NONE/- text/html"
     },
     {
      "tool": "user-report",
@@ -4937,7 +4937,7 @@
    "evidence": [
     {
      "tool": "logs-squid",
-     "text": "2026-06-14T02:14:01.160Z 1781403242.160      0 192.0.2.17 TCP_DENIED/407 3413 CONNECT keycloak:8180 - HIER_NONE/- text/html"
+     "text": "2026-06-14T02:14:01.477Z 1781403242.113      0 192.0.2.17 TCP_DENIED/407 3413 CONNECT keycloak:8180 - HIER_NONE/- text/html"
     },
     {
      "tool": "user-report",
@@ -5037,7 +5037,7 @@
     },
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:00.883Z GET https://lab.example:8186/login -> 502"
+     "text": "2026-06-14T02:14:01.437Z GET https://lab.example:8186/login -> 502"
     }
    ]
   },
@@ -5125,7 +5125,7 @@
     },
     {
      "tool": "browser-har",
-     "text": "2026-06-14T02:14:00.883Z GET https://lab.example:8186/login -> 502"
+     "text": "2026-06-14T02:14:01.437Z GET https://lab.example:8186/login -> 502"
     }
    ]
   }
