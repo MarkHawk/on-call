@@ -51,14 +51,16 @@ test('a promotion earned in a shift ended early is applied, and the unfinished t
   expect(p.familyHistory.reverse_proxy).toBeUndefined();
 });
 
-test('ending a shift with nothing completed returns to the desk silently', async ({ page }) => {
+test('ending a shift with nothing completed shows the handover, counts the shift and promotes no one', async ({ page }) => {
   await open(page, { saved: NEARLY });
   await startShift(page, '3');
   await page.click('#endshift');
   await page.click('#endyes');
-  await expect(page.locator('#start')).toBeVisible();
-  await expect(page.locator('#end')).toBeHidden();
-  expect((await stored(page)).shiftsCompleted).toBe(0);
+  await expect(page.locator('#end')).toBeVisible();
+  await expect(page.locator('#promotion')).toHaveCount(0);
+  const p = await stored(page);
+  expect(p.shiftsCompleted).toBe(1);
+  expect(p.highestRank).toBe('tier1');
 });
 
 test('repeating an easy fault cannot farm a promotion', async ({ page }) => {

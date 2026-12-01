@@ -48,6 +48,8 @@ npm test
 | Traps: larger penalty, no time bonus, grade cap B | `scoring.spec.js` |
 | Incident Lead retains all tickets | `queue.spec.js`, `promotion.spec.js` |
 
+`playtest.spec.js` covers the play-test fixes: on narrow screens an opened tool's output scrolls into view with its heading focused, ending a shift with nothing finished still shows the handover (resolved, open and untouched tickets) and counts as a shift, and tool names in hints open that tool.
+
 For tests, `game.html?deal=T-007,T-011` deals exactly those tickets, but only ones already unlocked at the player's rank.
 
 ## Publishing

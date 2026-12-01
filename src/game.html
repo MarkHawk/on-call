@@ -49,7 +49,7 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
 
 .term{background:var(--term);color:#dfe5ee;border-radius:14px;padding:14px 16px;font:12.5px/1.6 'JetBrains Mono',monospace;min-height:300px;max-height:620px;overflow:auto}
 @media(min-width:900px){.term{min-height:560px}}
-.term .blk{margin-bottom:14px}.term .cmd{color:#8fb4ff;overflow-wrap:anywhere}.term .t{font-weight:600;color:#fff}
+.term .blk{margin-bottom:14px}.term .cmd{color:#8fb4ff;overflow-wrap:anywhere}.term .t{font:inherit;font-weight:600;color:#fff;margin:0}.term .t:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
 .term .error{color:#ff7b73}.term .warning{color:#ffc857}.term .dim{color:#8a93a6}
 .term div{white-space:pre-wrap;overflow-wrap:anywhere}
 .cmp{font:12px Figtree,sans-serif;min-height:30px;padding:3px 10px;margin:4px 0;background:transparent;color:#8fb4ff;border-color:#3a4256}
@@ -58,6 +58,7 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
 .hints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .hint{font-size:14px;text-align:center}.hint.taken{border-color:var(--amber);color:var(--amber);font-weight:600}
 .hint-list{margin:0;padding-left:20px;font-size:15px}.hint-list li{margin-bottom:6px}
+.tl{display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--blue);text-decoration:underline;font:inherit;text-align:inherit}
 .fixes{display:grid;gap:8px}.esc{margin-top:14px;width:100%;text-align:center;color:var(--mute);border-style:dashed}.fix.no{border-color:var(--red);color:var(--red);text-decoration:line-through}
 .msg{border-left:4px solid var(--ink);padding:8px 12px;margin:12px 0 0;background:var(--bg);border-radius:0 8px 8px 0;font-size:15px}
 .msg.bad{border-color:var(--red)}.msg.warn{border-color:var(--amber)}.msg.ok{border-color:var(--green)}
@@ -65,6 +66,7 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
 .rows{display:grid;gap:4px;margin:12px 0;font-size:15px}
 .rows div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}
 .rows span:last-child{white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
+.pend{display:grid;gap:4px;margin:8px 0 12px;font-size:15px}.pend div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}
 .explain{background:var(--bg);border-radius:10px;padding:12px 14px;margin:14px 0}
 .explain dl{margin:0;display:grid;gap:2px}.explain dt{font-weight:600;font-size:14px;margin-top:8px}.explain dt:first-child{margin-top:0}
 .explain dd{margin:0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
@@ -301,21 +303,39 @@ function tick(){
 }
 const sev=l=>/\[(error|crit|alert|emerg)\]/.test(l.text)?'error':/\[warn\]/.test(l.text)&&l.severity==='normal'?'warning':l.severity;
 function lines(x){return x.lines.map(l=>`<div class="${esc(sev(l))}">${esc(l.text)}</div>`).join('')+(x.omitted?`<div class="dim">(${x.omitted} more lines not shown)</div>`:'')}
+// Show a block of output: scroll the terminal to it, and on narrow screens (where the terminal sits
+// below the toolbox) bring it into view and move focus to its heading, so keyboard and screen-reader
+// users land on the output they asked for.
+function showBlock(bid){
+ const term=$('term'),el=document.getElementById(bid);term.scrollTop=el.offsetTop-term.offsetTop;
+ if(innerWidth<900){el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.querySelector('.t').focus({preventScroll:true})}
+}
 function run(id,healthy){
  const t=S.list[S.i],x=healthy?tool('healthy',id):tool(t.pack,id);if(!x)return;
- const term=$('term'),bid='b'+Date.now();
- if(healthy&&(!x.lines.length||x.lines.every(l=>/^\(nothing logged/.test(l.text)))){term.insertAdjacentHTML('beforeend',`<div class="blk hl" id="${bid}"><div class="t">${esc(x.title)} on a healthy lab</div><div class="dim">No traffic used this route in the healthy capture, so there's nothing to compare. Silence here doesn't mean a healthy app logs nothing.</div></div>`);const el=document.getElementById(bid);term.scrollTop=el.offsetTop-term.offsetTop;return}
- term.insertAdjacentHTML('beforeend',`<div class="blk${healthy?' hl':''}" id="${bid}"><div class="t">${esc(healthy?x.title+' on a healthy lab':x.title)}</div><div class="cmd">$ ${esc(x.command)}</div>${lines(x)}${healthy?'':`<button class="cmp" data-cmp="${esc(id)}">Compare with a healthy lab</button>`}<button class="cmp back" data-back="1">Back to the toolbox</button></div>`);
- const el=document.getElementById(bid);term.scrollTop=el.offsetTop-term.offsetTop;
+ const term=$('term'),bid='b'+Date.now()+Math.random().toString(36).slice(2,6);
+ const head=s=>`<h3 class="t" tabindex="-1">${esc(s)}</h3>`;
+ if(healthy&&(!x.lines.length||x.lines.every(l=>/^\(nothing logged/.test(l.text)))){term.insertAdjacentHTML('beforeend',`<div class="blk hl" id="${bid}">${head(x.title+' on a healthy lab')}<div class="dim">No traffic used this route in the healthy capture, so there's nothing to compare. Silence here doesn't mean a healthy app logs nothing.</div></div>`);showBlock(bid);return}
+ term.insertAdjacentHTML('beforeend',`<div class="blk${healthy?' hl':''}" id="${bid}">${head(healthy?x.title+' on a healthy lab':x.title)}${healthy?`<div class="dim healthy-note">The healthy capture shows other staff signing in normally, so names will differ from this ticket's user.</div>`:''}<div class="cmd">$ ${esc(x.command)}</div>${lines(x)}${healthy?'':`<button class="cmp" data-cmp="${esc(id)}">Compare with a healthy lab</button>`}<button class="cmp back" data-back="1">Back to the toolbox</button></div>`);
  if(!healthy)document.querySelector(`[data-tool="${CSS.escape(id)}"]`)?.classList.add('used');
- if(innerWidth<900)term.scrollIntoView({block:'nearest',behavior:'smooth'});
+ showBlock(bid);
+}
+// A tool named in a hint: expand its group and open it.
+function openTool(id){
+ const b=document.querySelector(`[data-tool="${CSS.escape(id)}"]`);if(!b)return;
+ const g=b.closest('details');if(g)g.open=true;
+ run(id,false);
 }
 function hints(){
  const t=S.list[S.i],n=['Nudge','Pointer','Runbook','Walkthrough'];
  $('hintbtns').innerHTML=n.map((x,k)=>`<button class="hint ${k<S.hints?'taken':''}" data-hint="${k}" ${k!==S.hints||S.done?'disabled':''}>${x} −${HCOST[k]}</button>`).join('');
  const ids=(D.packs[t.pack]||{tools:[]}).tools.map(x=>[x.tool,x.title]).sort((a,b)=>b[0].length-a[0].length);
  const named=h=>ids.reduce((s,[id,title])=>s.replace(new RegExp('(^|[^\\w-])'+id.replace(/[-]/g,'\\-')+'(?![\\w-])','g'),'$1'+title),h);
- $('hintlist').innerHTML=(t.hints||[]).slice(0,S.hints).map(h=>`<li>${esc(named(h))}</li>`).join('');
+ // Tool titles in a hint become links that open the tool; longest first, so "OIDC app log (edge)" wins over "OIDC app log".
+ const byTitle=Object.fromEntries(ids.map(([id,title])=>[title,id]));
+ const titles=Object.keys(byTitle).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ const rx=titles.length?new RegExp('(?<![\\w-])('+titles.join('|')+')(?![\\w-])','g'):null;
+ const linked=h=>{if(!rx)return esc(h);let out='',at=0;for(const m of h.matchAll(rx)){out+=esc(h.slice(at,m.index))+`<button type="button" class="tl" data-open="${esc(byTitle[m[1]])}">${esc(m[1])}</button>`;at=m.index+m[1].length}return out+esc(h.slice(at))};
+ $('hintlist').innerHTML=(t.hints||[]).slice(0,S.hints).map(h=>`<li>${linked(named(h))}</li>`).join('');
 }
 function fixes(msg){
  const t=S.list[S.i];
@@ -367,7 +387,8 @@ function explanation(t){
 const summary=ans=>ans.summary?`<p class="small" style="margin-top:10px"><b>What was broken:</b> ${esc(ans.summary)}.${ans.runbook?` <a class="runbook" href="https://github.com/MarkHawk/identity-lab/blob/main/${esc(ans.runbook)}" target="_blank" rel="noopener">Read the runbook</a> <span class="mute">(opens in a new tab)</span>`:''}</p>`:'';
 const evidence=t=>(t.evidence||[]).map(e=>`<div class="ev"><b>${esc((tool(t.pack,e.tool)||{}).title||e.tool)}</b><br>${esc(e.text)}</div>`).join('');
 function home(){$('play').hidden=true;$('brief').hidden=true;$('end').hidden=true;$('start').hidden=false;queueInfo();best();desk();scrollTo(0,0)}
-// End of shift, whether the queue is done or the player pressed End shift. An unfinished ticket is discarded.
+// End of shift, whether the queue is done or the player pressed End shift. An unfinished ticket isn't scored,
+// but the handover lists it as open, with any tickets never opened; it always counts as a shift.
 const unsafe=r=>r.kinds.some(k=>SC.unsafeFixKinds.includes(k));
 // Grade by share of the maximum score; capped after any unsafe fix.
 function gradeFor(score,max,wasUnsafe){
@@ -386,7 +407,7 @@ function report(){
  $('endtitle').textContent=M.shiftEndTime+' handover, shift '+P.shiftsCompleted;
  $('endgrade').className='grade g'+g;$('endgrade').textContent=g;$('endscore').textContent=S.total+' points';
  $('endstats').innerHTML=row('Score',S.total+' of '+max)+row('Grade',g+(anyUnsafe&&g===SC.unsafeFixGradeCap?' (capped after an unsafe fix)':''))+
-  row('Resolved',resolved.length+' of '+R.length+(partial?', '+partial+' partly':''))+row('Within SLA',resolved.filter(r=>r.withinSla).length)+
+  row('Resolved',resolved.length+' of '+S.list.length+(partial?', '+partial+' partly':''))+row('Within SLA',resolved.filter(r=>r.withinSla).length)+
   row('Hints used',hintsUsed)+row('Unsafe fixes',unsafeFixes)+
   row('New masteries',masteries.length)+(masteries.length?`<p class="small" id="masteries">Mastered: ${masteries.map(r=>esc(r.id)+' ('+esc(C.families.find(f=>f.id===FAMILY[r.ticket.pack]).name)+')').join(', ')}</p>`:'');
  const notes=[];
@@ -400,20 +421,24 @@ function report(){
  const nr=nextRank();
  $('progress').innerHTML=`<p class="lbl">Promotion progress</p>`+(nr?`<p>${esc(M.promotionProgress.replace('{rank}',nr.name))}</p>`+
   reqRows(nr):`<p>${esc(M.maximumRank)}</p>`);
- const tag={correct:'',partial:' · partial fix',unresolved:' · escalated'};
- $('endrows').innerHTML='<p class="lbl">Your tickets</p><div class="rows">'+R.map(r=>`<div><span><b class="g${r.g}">${r.g}</b> ${esc(r.id)} ${esc(r.svc)}${tag[r.outcome]||''}</span><span>${fmt(r.time)} · ${r.pts}</span></div>`).join('')+'</div>';
+ const tag={correct:'',partial:' · partial fix',unresolved:' · escalated, still open'};
+ // Tickets dealt but not finished: the one in progress when the shift ended, and those never opened.
+ const inProgress=R.length<S.list.length&&S.i===R.length?[S.list[S.i]]:[],untouched=S.list.slice(R.length+inProgress.length);
+ const pend=(id,title,list,note)=>list.length?`<p class="lbl">${title}</p><div class="pend" id="${id}">`+list.map(t=>`<div><span>${esc(t.id)} ${esc(t.service)}</span><span class="mute">${note}</span></div>`).join('')+'</div>':'';
+ $('endrows').innerHTML='<p class="lbl">Your tickets</p>'+(R.length?'<div class="rows">'+R.map(r=>`<div><span><b class="g${r.g}">${r.g}</b> ${esc(r.id)} ${esc(r.svc)}${tag[r.outcome]||''}</span><span>${fmt(r.time)} · ${r.pts}</span></div>`).join('')+'</div>':'<p class="mute small" id="nonefinished">No tickets finished this shift.</p>')+
+  (unresolved?`<p class="small" id="escnote">Escalated tickets score 0. Escalating isn't penalised: a wrong fix is, with points taken off the ticket.</p>`:'')+
+  pend('openrows','Still open',inProgress,'not finished, not scored')+pend('untouchedrows','Untouched',untouched,'handed over unopened');
  P.lastShift={number:P.shiftsCompleted,kind:S.kind,score:S.total,max,grade:g,tickets:R.map(r=>({id:r.id,outcome:r.outcome,points:r.pts,mastered:r.mastered}))};
  save();
 }
 function end(){
  clearInterval(timer);
- if(!S.results.length)return home();
  const from=rank(),gained=promote();P.shiftsCompleted++;save();
  S.promoted=gained.length?{rank:rank(),unlocked:unlocked().length-unlockedAt(from).length}:null;
  $('play').hidden=true;$('end').hidden=false;scrollTo(0,0);
  report();
  $('promo').innerHTML=S.promoted?`<div class="card promo" id="promotion"><p class="lbl">${esc(C.messages.promotionTitle)}</p><p><b>${esc(S.promoted.rank.name)}</b></p><p>${esc(S.promoted.rank.message)}</p>${S.promoted.unlocked?`<p>${esc(C.messages.unlockMessage.replace('{count}',S.promoted.unlocked))}</p>`:''}</div>`:'';
- if(!(P.bestScores[S.kind]>=S.total))P.bestScores[S.kind]=S.total;save();best();
+ if(S.results.length&&!(P.bestScores[S.kind]>=S.total))P.bestScores[S.kind]=S.total;save();best();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -432,6 +457,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.q){const t=S.list[S.i],q=t.ask_user[+b.dataset.q],a=$('a'+b.dataset.q);a.textContent=(t.reporter&&t.reporter.name?t.reporter.name+': ':'')+q.answer;a.hidden=false;b.disabled=true;return}
  if(b.dataset.back){$('tools').scrollIntoView({behavior:'smooth'});return}
  if(b.dataset.tool)return run(b.dataset.tool,false);
+ if(b.dataset.open)return openTool(b.dataset.open);
  if(b.dataset.cmp){b.remove();return run(b.dataset.cmp,true)}
  if(b.dataset.hint){S.hints++;hints();return}
  if(b.id==='escalate')return escalate();
