@@ -28,6 +28,8 @@ button[disabled]{opacity:.45;cursor:default}
 .pill{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
 .report{align-items:start!important}.notes{margin:14px 0;padding-left:20px}.notes li{margin-bottom:6px}
 .promo{margin:0 0 16px;border-left:4px solid var(--green)}
+.confirm{border-left:4px solid var(--amber);margin-bottom:18px}.confirm p{font-weight:600}
+.confirm-btns{display:flex;flex-wrap:wrap;gap:8px}.confirm-btns button{text-align:center}
 .endbtn{min-height:36px;padding:4px 12px;font-size:14px;text-align:center}
 .clock{font:600 20px 'JetBrains Mono',monospace;white-space:nowrap}.clock.late{color:var(--red)}.clock.low{color:var(--amber)}
 .game{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
@@ -109,6 +111,7 @@ details.grp summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:
 </section>
 <section id="play" hidden>
  <div class="bar"><span class="name">On call · <span id="tkno"></span></span><span class="small mute">Score <b id="score" style="color:var(--ink)">0</b></span><span class="clock" id="clock">3:00</span><button id="endshift" class="endbtn">End shift</button></div>
+ <div class="card confirm" id="endconfirm" role="alertdialog" aria-labelledby="endq" hidden><p id="endq">End the shift now? The ticket you're working on won't be counted.</p><div class="confirm-btns"><button class="primary" id="endyes">End shift</button><button id="endno">Keep working</button></div></div>
  <div class="game">
   <div class="card" id="ticket"></div>
   <div class="card" id="ask"><p class="lbl">Ask the user</p><div class="qa" id="qa"></div></div>
@@ -280,7 +283,7 @@ function start(family){
 }
 function takeFirst(){$('brief').hidden=true;$('play').hidden=false;load();scrollTo(0,0)}
 function load(){
- const t=S.list[S.i];$('play').dataset.ticket=t.id;Object.assign(S,{el:0,unsafe:false,resolvedEl:0,hints:0,pen:0,mist:[],done:false,asked:0,sla:t.sla_seconds||180});
+ const t=S.list[S.i];$('play').dataset.ticket=t.id;$('endconfirm').hidden=true;Object.assign(S,{el:0,unsafe:false,resolvedEl:0,hints:0,pen:0,mist:[],done:false,asked:0,sla:t.sla_seconds||180});
  $('tkno').textContent='ticket '+(S.i+1)+' of '+S.list.length;
  const r=t.reporter||{};
  $('ticket').innerHTML=`<div class="tk-head"><span class="prio ${esc(t.priority)}">${esc(t.priority)}</span><b>${esc(t.id)}</b><span class="mute">${esc(r.name)}, ${esc(r.team)} · ${esc(t.service)}</span><span class="tier">Difficulty ${esc(t.difficulty||'?')}</span></div><p class="quote">${esc(t.message)}</p>`;
@@ -409,7 +412,10 @@ document.addEventListener('click',e=>{
  if(b.id==='again')return home();
  if(b.id==='refresher')return start(b.dataset.family);
  if(b.id==='reset'){if(confirm(C.messages.resetConfirmation)){P=fresh();save();home()}return}
- if(b.id==='endshift')return end();
+ // Ask first only while a ticket is in progress (not yet recorded); otherwise end at once.
+ if(b.id==='endshift'){if(S.results.length>S.i)return end();$('endconfirm').hidden=false;$('endno').focus();return}
+ if(b.id==='endyes'){$('endconfirm').hidden=true;return end()}
+ if(b.id==='endno'){$('endconfirm').hidden=true;$('endshift').focus();return}
  if(b.id==='next'){if(S.i<S.list.length-1){S.i++;load();scrollTo({top:0,behavior:'smooth'})}else end();return}
  if(S&&S.done&&!b.dataset.rc)return;
  if(b.dataset.q){const t=S.list[S.i],q=t.ask_user[+b.dataset.q],a=$('a'+b.dataset.q);a.textContent=(t.reporter&&t.reporter.name?t.reporter.name+': ':'')+q.answer;a.hidden=false;b.disabled=true;return}

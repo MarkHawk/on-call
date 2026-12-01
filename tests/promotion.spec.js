@@ -41,6 +41,7 @@ test('a promotion earned in a shift ended early is applied, and the unfinished t
   await page.click('#next');
   await page.click('[data-hint="0"]');
   await page.click('#endshift');
+  await page.click('#endyes');
   await expect(page.locator('#end')).toBeVisible();
   await expect(page.locator('#promotion')).toContainText('Identity Support Engineer');
   const p = await stored(page);
@@ -54,6 +55,7 @@ test('ending a shift with nothing completed returns to the desk silently', async
   await open(page, { saved: NEARLY });
   await startShift(page, '3');
   await page.click('#endshift');
+  await page.click('#endyes');
   await expect(page.locator('#start')).toBeVisible();
   await expect(page.locator('#end')).toBeHidden();
   expect((await stored(page)).shiftsCompleted).toBe(0);
