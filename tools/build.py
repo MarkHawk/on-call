@@ -1,7 +1,7 @@
 """Assemble the play-test page: template + tickets.json + progression config + the evidence packs they use.
 
-Usage: python3 tools/build.py tickets/tickets.json ../identity-lab/evidence-packs [--out PATH] [--progression PATH]
-Defaults: --out docs/index.html, --progression src/progression.json.
+Usage: python3 tools/build.py tickets/tickets.json ../identity-lab/evidence-packs [--out PATH] [--progression PATH] [--explanations PATH]
+Defaults: --out docs/index.html, --progression src/progression.json, --explanations src/explanations.json.
 """
 import json, sys, pathlib
 root = pathlib.Path(__file__).parent
@@ -14,9 +14,11 @@ def option(name, default):
     return value
 out = option("--out", root.parent / "docs" / "index.html")
 progression_path = option("--progression", root.parent / "src" / "progression.json")
+explanations_path = option("--explanations", root.parent / "src" / "explanations.json")
 packs_dir = pathlib.Path(args[1])
 tickets = json.load(open(args[0]))["tickets"]
 progression = json.load(open(progression_path))
+explanations = json.load(open(explanations_path))["packs"]
 ids = sorted({t["pack"] for t in tickets})
 packs = {"healthy": json.load(open(packs_dir / "packs/healthy.json"))}
 answers = {}
@@ -39,6 +41,17 @@ for t in tickets:
     if len(t.get("hints", [])) != 4: problems.append(f"{t['id']}: {len(t.get('hints', []))} hints")
     if t.get("difficulty") not in (1, 2, 3): problems.append(f"{t['id']}: difficulty {t.get('difficulty')!r}")
     if "\u2014" in json.dumps(t, ensure_ascii=False): problems.append(f"{t['id']}: em dash")
+
+# Explanations: every pack needs all five fields, each non-empty.
+EXPLANATION_FIELDS = ("what", "why_seen", "fix", "trap", "spot")
+for p in ids:
+    x = explanations.get(p)
+    if not isinstance(x, dict):
+        problems.append(f"pack {p}: no explanation"); continue
+    for k in EXPLANATION_FIELDS:
+        v = x.get(k)
+        if not isinstance(v, str) or not v.strip(): problems.append(f"pack {p}: explanation field {k} missing or empty")
+        elif "\u2014" in v: problems.append(f"pack {p}: explanation field {k} has an em dash")
 
 # Progression: every pack in exactly one family, and every promotion reachable.
 if "\u2014" in json.dumps(progression, ensure_ascii=False): problems.append("progression.json: em dash")
@@ -84,7 +97,8 @@ if problems:
     print("\n".join(problems), file=sys.stderr)
     print(f"checks: {len(problems)} problem(s), {out} not written", file=sys.stderr)
     sys.exit(1)
-data = json.dumps({"tickets": tickets, "packs": packs, "answers": answers, "progression": progression},
+data = json.dumps({"tickets": tickets, "packs": packs, "answers": answers, "progression": progression,
+                   "explanations": {p: {k: explanations[p][k] for k in EXPLANATION_FIELDS} for p in ids}},
                   ensure_ascii=False).replace("</", "<\\/")
 html = (root.parent / "src" / "game.html").read_text().replace("__DATA__", data)
 out.parent.mkdir(parents=True, exist_ok=True)

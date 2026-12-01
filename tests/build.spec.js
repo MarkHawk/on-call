@@ -53,3 +53,37 @@ test.describe('build checks (desktop project only)', () => {
     expect(r.output).toMatch(/tier2: resolvedPacksByDifficulty\[1\] needs 11, 10 available/);
   });
 });
+
+test.describe('explanation checks (desktop project only)', () => {
+  const EXPLANATIONS = require('../src/explanations.json');
+
+  function buildWith(explanations) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oncall-build-'));
+    const file = path.join(dir, 'explanations.json');
+    const out = path.join(dir, 'out.html');
+    fs.writeFileSync(file, JSON.stringify(explanations));
+    const r = spawnSync('python3', ['tools/build.py', 'tickets/tickets.json', PACKS, '--out', out, '--explanations', file],
+      { cwd: ROOT, encoding: 'utf8' });
+    return { status: r.status, output: r.stdout + r.stderr, written: fs.existsSync(out) };
+  }
+
+  test('a pack with no explanation fails and writes nothing', () => {
+    const e = structuredClone(EXPLANATIONS);
+    delete e.packs['case-5a541e'];
+    const r = buildWith(e);
+    expect(r.status).toBe(1);
+    expect(r.written).toBe(false);
+    expect(r.output).toContain('pack case-5a541e: no explanation');
+  });
+
+  test('an empty or missing explanation field fails and writes nothing', () => {
+    const e = structuredClone(EXPLANATIONS);
+    e.packs['case-6e269c'].trap = '  ';
+    delete e.packs['case-2dc411'].spot;
+    const r = buildWith(e);
+    expect(r.status).toBe(1);
+    expect(r.written).toBe(false);
+    expect(r.output).toContain('pack case-6e269c: explanation field trap missing or empty');
+    expect(r.output).toContain('pack case-2dc411: explanation field spot missing or empty');
+  });
+});

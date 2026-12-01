@@ -1,0 +1,201 @@
+{
+ "format": "oncall-explanations/1",
+ "packs": {
+  "case-24ce98": {
+   "what": "The browser still held a sign-in session belonging to another person. Signing out of Expenses alone had not ended the session at the identity provider (Keycloak).",
+   "why_seen": "When the app asked Keycloak who was signed in, Keycloak reused the existing session without asking for a password. Expenses therefore received the other person’s authenticated identity, not just an old display name.",
+   "fix": "End the existing Keycloak session in that browser, then sign in as the intended user and check the identity shown in Expenses and the new login event. A private window is only a workaround because the original session remains active; treat any access under the wrong identity as a privacy incident.",
+   "trap": "Choosing the account from an email typed into a form would let someone claim another person’s identity without proving it. The app must use the identity established by authentication.",
+   "spot": "Keycloak events: compare the two successful LOGIN events for the same username and session ID, despite the intended change of user."
+  },
+  "case-2b199b": {
+   "what": "The Staff Portal issued a session cookie with SameSite=None but without Secure. Browsers reject that combination, so the app could not remember the successful login.",
+   "why_seen": "The identity provider accepted the sign-in and the portal accepted the SAML response. On the next page the browser had no portal session cookie to send, so the portal treated the user as signed out.",
+   "fix": "Restore the Staff Portal’s session cookie settings to SameSite=Lax and Secure for this HTTPS application. Sign in afresh and check that the browser accepts the cookie and that subsequent portal pages remain signed in.",
+   "trap": "Putting a session identifier in the web address can expose it through logs, browser history or shared links. Anyone who obtains a usable session identifier may be able to act as the signed-in user.",
+   "spot": "Browser cookies: look for the refused saml_sp_session cookie and the reason SameSiteNoneInsecure."
+  },
+  "case-2dc411": {
+   "what": "Keycloak could not sign in to the LDAP directory using its own service account. The directory rejected the credentials Keycloak uses to look up users.",
+   "why_seen": "The user could reach the login form, but Keycloak could not complete the directory operation needed for authentication. A correct personal password would not repair the separate service-account failure.",
+   "fix": "Verify the authorised service-account password with ldapwhoami, then update the Bind credentials in Keycloak’s idlab-ldap user federation configuration. Test authentication, save the configuration and confirm that a fresh user login succeeds.",
+   "trap": "Using the directory administrator account would give Keycloak much more access than it needs. It also spreads a highly privileged credential instead of repairing the intended service account.",
+   "spot": "LDAP log: find the bind for cn=keycloak-svc and its matching result err=49, which means invalid credentials."
+  },
+  "case-5a541e": {
+   "what": "The return address registered for the Expenses OIDC client did not match the address requested by the app. Keycloak only permits registered return addresses.",
+   "why_seen": "Keycloak checks that address before asking for a username or password. It rejected the request at the start of login because /auth/callback did not match the registered /callback path.",
+   "fix": "In Keycloak’s Expenses client, restore the exact callback URL used by the app in Valid redirect URIs, including its scheme, host, port and /auth/callback path. Start a new login and check that the sign-in form appears and the app receives the successful return.",
+   "trap": "A broad wildcard could allow the login response to be sent to an unintended destination. Keep the list restricted so authorisation codes go only to approved addresses.",
+   "spot": "Recent changes: compare the changed redirectUris entry with the callback requested in the OIDC app log."
+  },
+  "case-5cef42": {
+   "what": "The realm’s time limit for completing a login attempt had been reduced to 20 seconds. This is the lifetime of the unfinished sign-in, not the lifetime of a signed-in session.",
+   "why_seen": "The form was submitted after roughly 30 seconds, so Keycloak had already expired the login attempt. It sent the user back to the beginning even though the password might have been correct.",
+   "fix": "Restore Keycloak’s accessCodeLifespanLogin setting to the previous 1800 seconds and test a fresh login after a normal pause of more than 20 seconds. Submitting the form unusually quickly is a workaround, not a repair of the realm setting.",
+   "trap": "Allowing login attempts to remain valid for a full day gives unused or stolen login links an unnecessarily long lifetime. Restore a sensible limit instead of removing the practical protection.",
+   "spot": "Recent changes: look for accessCodeLifespanLogin changing from 1800 to 20 seconds."
+  },
+  "case-6e269c": {
+   "what": "The certificate the Staff Portal trusted for checking Keycloak’s SAML signatures had expired. This certificate proves who issued the sign-in response and is separate from the website’s HTTPS certificate.",
+   "why_seen": "The user could enter their password, but the portal refused to trust the returned SAML response. The rejection happened after authentication because the pinned signing certificate was no longer valid.",
+   "fix": "Coordinate a signing-key rotation in Keycloak, retire the expired and inappropriate fallback keys and update the Staff Portal’s pinned identity-provider certificate to match the valid signing key. Test a fresh portal login and confirm signature and certificate validation still succeed.",
+   "trap": "Relaxing signature or certificate validation could allow forged SAML responses to be accepted. A working login is not safe if the portal can no longer establish who issued it.",
+   "spot": "Trusted keys: check the pinned SAML signing certificate’s notAfter date against the login time, rather than assuming valid metadata certificates prove the pin is valid."
+  },
+  "case-709f7a": {
+   "what": "The authenticator phone’s clock was about three minutes ahead of Keycloak. Time-based one-time codes depend on both sides agreeing on the current time.",
+   "why_seen": "The password could be accepted, but the phone generated a code for a different time window. Keycloak rejected it even when it was typed immediately.",
+   "fix": "Enable automatic date and time on the phone or synchronise its clock with a reliable source. Confirm the clock agrees with Keycloak and complete a fresh sign-in using a newly generated code.",
+   "trap": "Widening Keycloak’s code acceptance window would allow codes to remain acceptable over a longer period for everyone. Correct the device rather than weakening the second-factor check.",
+   "spot": "Clock: compare the authenticator’s offset of +181 seconds with Keycloak’s offset of zero."
+  },
+  "case-b8a405": {
+   "what": "The VPN gateway and the RADIUS server had different copies of their shared secret. This secret lets the server verify messages from the gateway, and is not the user’s password.",
+   "why_seen": "RADIUS received the request but could not verify its Message-Authenticator, so it dropped the packet without replying. The VPN waited for a response until it timed out.",
+   "fix": "Obtain the authorised strong shared secret and configure the VPN gateway (NAS) to match the corresponding RADIUS client entry. Test a new VPN authentication and confirm the server now processes the request and replies normally.",
+   "trap": "A simple predictable secret might make both ends agree but would weaken the trust protecting their authentication messages. Use the approved strong secret instead.",
+   "spot": "FreeRADIUS log: look for an invalid Message-Authenticator and the explicit shared-secret error."
+  },
+  "case-c4673f": {
+   "what": "The API’s allowed web origin included a trailing slash, but the browser’s origin did not. Cross-origin resource sharing (CORS) requires the allowed origin to match the requesting page exactly.",
+   "why_seen": "The user was signed in and the API returned a successful response, but the browser refused to let the page read it. This looked like missing access even though the API itself had answered.",
+   "fix": "Correct the API’s allowed origin to https://lab.example:8182 without a trailing slash, keeping the preflight and actual response consistent. Reload the page, request the data and confirm the browser can read the response without a CORS error.",
+   "trap": "Reflecting every requesting origin removes the intended list of trusted websites. It could allow an unapproved website to read responses that the browser should protect.",
+   "spot": "Browser console: look for the CORS origin mismatch, then compare the configured origin with the page’s origin."
+  },
+  "case-e639f0": {
+   "what": "The outgoing Squid proxy began inspecting encrypted traffic and presented a certificate chain the Expenses application did not trust. The app could no longer verify its HTTPS connection to Keycloak.",
+   "why_seen": "Before displaying the password form, Expenses needed to fetch OpenID configuration from Keycloak. That request failed certificate verification, so login could not begin.",
+   "fix": "Restore tunnelling without TLS inspection for the approved identity-provider connection in Squid, validate the proxy configuration and reconfigure it. Verify that the app can fetch OpenID configuration and complete login with certificate checking still enabled.",
+   "trap": "Disabling certificate verification would make the app accept untrusted intermediaries. That could expose sensitive authentication traffic to interception or impersonation.",
+   "spot": "Recent changes: look for ssl_bump bump all, which enables inspection on the identity-provider path."
+  },
+  "case-13a5c3": {
+   "what": "The Staff Portal server’s clock was ten minutes ahead of the identity provider. SAML sign-in responses contain time limits that the receiving application must check.",
+   "why_seen": "After accepting the password, Keycloak issued a response, but the portal judged its timing using the wrong clock. It rejected the response instead of opening a signed-in session.",
+   "fix": "Check the portal server’s time against a trusted time source and restore its time synchronisation, investigating time-service or configuration problems if the offset returns. Confirm the clocks agree and test a fresh SAML login.",
+   "trap": "Increasing the permitted clock difference enough to hide the fault would allow responses outside their intended validity period. Restore accurate time rather than relaxing the replay protection.",
+   "spot": "Clock: compare the Staff Portal and identity-provider offsets for the 600-second difference."
+  },
+  "case-168c58": {
+   "what": "The VPN gateway was not configured to handle the RADIUS Access-Challenge message used to request a second authentication step. The server was asking for MFA, but the gateway treated that exchange as a failure.",
+   "why_seen": "The VPN rejected the connection before the user could enter a one-time code. Having a working authenticator would not help if the gateway never presented the challenge.",
+   "fix": "Enable challenge-response support on the VPN gateway and test the complete password and one-time-code exchange. Confirm that the gateway prompts for the second factor and that RADIUS accepts valid authentication.",
+   "trap": "Removing the user from the VPN MFA group would avoid the challenge by reducing authentication to a password. It removes required protection instead of repairing the gateway.",
+   "spot": "FreeRADIUS log: look for Challenge sent with no completed challenge response."
+  },
+  "case-26e28f": {
+   "what": "The partner system presented a client certificate that had expired. Mutual TLS requires the connecting partner to prove its identity with a valid certificate as well as checking the server.",
+   "why_seen": "The reverse proxy refused the partner connection during certificate verification and returned a 400 error. Changing application permissions would not make an expired certificate valid.",
+   "fix": "Arrange a replacement client certificate from the trusted client CA and install it with its matching private key on the partner system. Retest the partner connection and confirm the proxy successfully verifies the new certificate.",
+   "trap": "Disabling client certificate verification would allow requests without valid proof of the caller’s identity. The partner endpoint would lose an important authentication boundary.",
+   "spot": "Reverse proxy (nginx) log: look for ssl_client_verify=FAILED:certificate has expired."
+  },
+  "case-2c3ffc": {
+   "what": "The reverse proxy was sending plain HTTP to an Expenses backend that expected encrypted HTTPS. The proxy and backend were speaking incompatible protocols on that connection.",
+   "why_seen": "The backend could not process the plain HTTP request as a TLS connection. The proxy therefore returned 502 Bad Gateway before the user could even reach the application.",
+   "fix": "Correct the Expenses upstream scheme in the nginx route to HTTPS, retain upstream certificate verification, validate the configuration and reload it. Check that the homepage and sign-in work through the normal proxy route.",
+   "trap": "Disabling TLS on the backend would make plain HTTP work but remove encryption and server authentication on that hop. Correct the proxy to use the intended secure connection.",
+   "spot": "OIDC app log (behind the proxy): look for [SSL: HTTP_REQUEST], indicating plain HTTP reached a TLS listener."
+  },
+  "case-8a3d8d": {
+   "what": "The realm’s authenticator policy changed to eight-digit codes using HmacSHA256, while the phone generated six-digit codes using HmacSHA1. The two sides were using incompatible code settings.",
+   "why_seen": "The new starter could reach authenticator enrolment but could not prove that the configured authenticator worked. The generated code did not match what the identity provider expected.",
+   "fix": "Restore the previous Keycloak OTP Policy of HmacSHA1, six digits and a 30-second interval. Restart enrolment with the affected user and confirm that a fresh code is accepted and MFA works at sign-in.",
+   "trap": "Removing mandatory authenticator enrolment would let the user past setup without the required second factor. It would hide the policy incompatibility while weakening account security.",
+   "spot": "Recent changes: look for the OTP policy changing to eight digits and HmacSHA256."
+  },
+  "case-983c21": {
+   "what": "Keycloak sent response headers larger than the reverse proxy’s configured response buffer could hold. Headers carry information such as cookies and redirect details, separately from the page content.",
+   "why_seen": "The Staff Portal redirected the browser towards Keycloak, but nginx could not process the returned headers. It produced a 502 instead of delivering the sign-in page.",
+   "fix": "Check actual response-header sizes and whether unnecessary cookies or headers are contributing, then restore adequate bounded nginx response buffers for the identity-provider route. Validate and reload the configuration and confirm a fresh sign-in through the proxy succeeds.",
+   "trap": "Pointing the portal straight at the internal identity provider would avoid the buffer limit but bypass the reverse proxy’s protections and expose an internal service. Repair the intended route instead.",
+   "spot": "Reverse proxy (nginx) log: look for upstream sent too big header while reading response header from upstream, not a client request-header error."
+  },
+  "case-e1e875": {
+   "what": "The edge reverse proxy omitted the header telling Expenses that the browser originally used HTTPS. The app saw its internal HTTP connection and wrongly believed the user was visiting insecurely.",
+   "why_seen": "The app redirected the browser to HTTPS, even though it was already using HTTPS. Each repeated request lost the same information, creating an endless redirect loop.",
+   "fix": "Restore trusted forwarded headers, especially X-Forwarded-Proto, on the edge nginx route and ensure the application trusts only the intended proxy. Validate and reload the configuration, then confirm the homepage and a fresh login no longer loop.",
+   "trap": "Disabling HTTPS enforcement would stop the redirects but remove the application’s protection against insecure requests. Correct the information supplied by the proxy instead.",
+   "spot": "OIDC app log (edge): look for force_https with scheme=http and x_forwarded_proto=- when the browser is already using HTTPS."
+  },
+  "case-e5db37": {
+   "what": "The Expenses client’s access token lifetime had been reduced to ten seconds. An access token is the short-lived credential the app presents when requesting protected API data.",
+   "why_seen": "The initial sign-in worked, but the token expired while the user paused. The next API request was rejected with 401 because its credential was no longer valid.",
+   "fix": "In Keycloak, set Clients > oidc-rp > Advanced > Access Token Lifespan back to Inherits from realm settings. Sign in again and test an API request more than ten seconds later; follow up with the app team to ensure tokens are refreshed before expiry.",
+   "trap": "Extending token lifetimes to several hours would delay the problem but leave stolen tokens usable for much longer. Restore the normal lifetime and handle renewal correctly.",
+   "spot": "API log: look for the access token expired error, then check the configured lifetime."
+  },
+  "case-fa6eca": {
+   "what": "Keycloak’s brute-force protection temporarily locked the account after five incorrect one-time-code attempts. The lockout is a security control intended to slow repeated guessing.",
+   "why_seen": "Once the account was temporarily disabled, even a correct password could not complete authentication. The generic login error did not necessarily mean the password itself was wrong.",
+   "fix": "Verify the user’s identity through the normal support process, establish whether the failed attempts were theirs, and clear the account lockout in Keycloak when authorised. Investigate the failed codes before a fresh login, escalate unexpected attempts as a security concern, and remember that simply waiting for expiry does not resolve the underlying issue.",
+   "trap": "Disabling brute-force protection would remove the lockout for legitimate users and attackers alike. Keep the control active and address the individual account and failed attempts.",
+   "spot": "Keycloak events: look for USER_DISABLED_BY_TEMPORARY_LOCKOUT with num_failures=5 and a later user_temporarily_disabled error."
+  },
+  "case-35bfcb": {
+   "what": "The partner client did not present the certificate required by the mutual TLS endpoint. Without it, the reverse proxy had no certificate-based proof of the partner’s identity.",
+   "why_seen": "The endpoint refused the connection before the partner could fetch or send application data. The error concerned missing authentication credentials, not a withdrawn application permission.",
+   "fix": "Restore the trusted client certificate and matching private key on the partner deployment and configure its HTTP client to present them. Retest the integration and check that nginx successfully verifies the client certificate.",
+   "trap": "Removing the client certificate requirement would let the connection through without proving who the caller is. That would defeat the purpose of mutual TLS.",
+   "spot": "Reverse proxy (nginx) log: look for ssl_client_verify=NONE or the message that no required SSL certificate was sent."
+  },
+  "case-5b9b04": {
+   "what": "The Expenses callback, which finishes login after Keycloak returns the user, took longer than the reverse proxy was prepared to wait. The evidence establishes a slow callback, not which internal operation caused the delay.",
+   "why_seen": "Keycloak accepted the login, but nginx timed out waiting for the application to return its response headers. The browser received 504 Gateway Time-out instead of the signed-in page.",
+   "fix": "Use application logs and traces around the callback to locate slow token exchange, network or dependency waits, database queries or overloaded workers, then repair whichever cause the timings confirm. Retest a fresh login through nginx and confirm the callback finishes within its normal timeout; increasing that timeout modestly is only a temporary workaround.",
+   "trap": "Exposing the direct Expenses route to staff would bypass the reverse proxy’s protections and leave the slow callback unresolved. Repair the normal route instead.",
+   "spot": "Reverse proxy (nginx) log: look for upstream timed out while reading response header from upstream on /auth/callback."
+  },
+  "case-772e2a": {
+   "what": "The reverse proxy was configured to return a planned-maintenance response on the sign-in route instead of forwarding requests to Keycloak. Keycloak itself was reported healthy.",
+   "why_seen": "The portal homepage could load, but starting sign-in reached the maintenance rule and immediately returned 503 Service Unavailable. The request never reached the identity provider.",
+   "fix": "Confirm with the responsible team that maintenance is finished and reopening is authorised, then remove the maintenance response from the nginx sign-in route. Validate and reload the configuration and verify a fresh sign-in through the normal route.",
+   "trap": "Exposing the internal sign-in route would bypass proxy controls and might expose unfinished maintenance work. A healthy service is not by itself permission to reopen access.",
+   "spot": "Reverse proxy (nginx) log: look for 503 with upstream=- and request_time=0.000, indicating a response generated by the proxy itself."
+  },
+  "case-9454ce": {
+   "what": "The reverse proxy’s login request rate limit was set too low and lacked a suitable burst allowance. A normal sign-in can involve several requests in quick succession.",
+   "why_seen": "The proxy rejected the ordinary password submission as excessive traffic and returned 429 Too Many Requests. This happened at nginx, not because Keycloak had decided the password was being guessed.",
+   "fix": "Restore a reasonable request rate and burst allowance for the nginx login route, validate the configuration and reload it. Test normal sign-in and confirm legitimate request bursts are permitted while rate limiting remains active.",
+   "trap": "Removing rate limiting altogether would make login easier for normal users but also remove a control against automated abuse. Set a proportionate limit instead.",
+   "spot": "Reverse proxy (nginx) log: look for limiting requests by zone kc_login on the rejected login submission."
+  },
+  "case-997329": {
+   "what": "The outgoing Squid proxy blocked the Expenses application’s connection to Keycloak under its destination access policy. The application was not permitted to create the required HTTPS tunnel.",
+   "why_seen": "When the user started login, Expenses needed to contact the identity provider but the proxy returned 403 Forbidden. That refusal was about the server’s network access, not the user’s application permissions.",
+   "fix": "Narrow the blocking rule or arrange an explicit allow rule for the approved identity-provider destination and port before the relevant deny rules in Squid. Validate and reload the policy, then confirm the tunnel and fresh sign-in succeed while unrelated restrictions remain active.",
+   "trap": "Allowing every CONNECT destination would permit far more network access than Expenses needs. It would remove an important restriction on outbound tunnels for unrelated destinations.",
+   "spot": "Egress proxy (Squid) log: look for TCP_DENIED/403 on the CONNECT request to Keycloak."
+  },
+  "case-b457c2": {
+   "what": "The reverse proxy told Keycloak the wrong external port for the browser’s request. Keycloak used that information to reconstruct its public address, which no longer matched the destination in the SAML request.",
+   "why_seen": "Keycloak rejected the SAML authentication request before displaying the password form because it appeared to be addressed to the wrong destination. The portal’s original request was not necessarily invalid.",
+   "fix": "Restore the actual external port and scheme in the trusted forwarded headers on the Keycloak nginx route, validate the configuration and reload it. Retry Staff Portal sign-in and confirm destination validation succeeds without relaxing it.",
+   "trap": "Trusting every hostname or port claimed by an incoming request could allow an attacker to influence the identity provider’s perceived address. Keep a trusted external address and correct the proxy headers.",
+   "spot": "Recent changes: look for X-Forwarded-Port changing to a hard-coded 443 rather than the actual external port."
+  },
+  "case-c19aec": {
+   "what": "The access token issued for Expenses named a staging API rather than the intended API as its audience. The audience tells a receiving service whether the token was issued for it.",
+   "why_seen": "The user could sign in, but the API refused the token when the page requested protected data. A valid login does not mean a token is valid for every service.",
+   "fix": "Restore Included Custom Audience to idlab-api in the Expenses client’s audience mapper in Keycloak. Sign in afresh to obtain a new token, check its audience and confirm that the API accepts it.",
+   "trap": "Removing audience validation would let the API accept tokens intended for other services. Keep the check so tokens cannot simply be reused at unintended recipients.",
+   "spot": "API log: look for the access token audience not including idlab-api."
+  },
+  "case-dc6fed": {
+   "what": "The outgoing Squid proxy required authentication for the Expenses application’s connection to Keycloak, and the app lacked the approved proxy access. This is a separate authentication step from the user signing in.",
+   "why_seen": "The app could not establish its required tunnel because Squid returned 407 Proxy Authentication Required. The user’s password could not supply the application’s proxy credentials.",
+   "fix": "Arrange approved proxy access for the application using its own service identity or a narrowly scoped authorised exception in Squid. Confirm the required tunnel succeeds and repeat the full sign-in while other clients remain subject to the proxy policy.",
+   "trap": "Disabling proxy authentication for all clients would permit unauthorised clients to use the proxy as well. Restore only the access the application needs.",
+   "spot": "Egress proxy (Squid) log: look for TCP_DENIED/407 on the CONNECT request to Keycloak."
+  },
+  "case-fd2cde": {
+   "what": "The Expenses application’s NO_PROXY setting listed Keycloak as a destination to contact directly. This bypassed the required outgoing proxy, and the application could not resolve the identity provider’s hostname on the direct route.",
+   "why_seen": "The app failed when fetching sign-in information because it tried the wrong network path. Squid saw no corresponding request because the application never sent one through it.",
+   "fix": "Preserve the app logs, remove Keycloak from the application’s NO_PROXY exclusions and restart or recreate the application process so it reads the corrected environment. Confirm the tunnel appears in Squid’s log and a fresh login succeeds.",
+   "trap": "Opening direct DNS and network access would make the bypass work but circumvent the required outbound controls. Restore the approved proxy route rather than introducing a new one.",
+   "spot": "Recent changes: look for Keycloak being added to NO_PROXY, which explains why the expected proxy request is missing."
+  }
+ }
+}
