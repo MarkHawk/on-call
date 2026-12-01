@@ -3011,7 +3011,7 @@
    ],
    "hints": [
     "If a secure web address keeps sending you back to itself, what might the service think is still missing?",
-    "Compare the request and redirect URLs in Browser network log (HAR summary), then check OIDC app log (edge).",
+    "Compare the request and redirect URLs in Browser network log (HAR summary), then check OIDC app log (edge). Then read Recent changes: “+ proxy_set_header X-Request-ID $request_id;” was added to the edge route’s location. In nginx, a location that sets any header of its own stops inheriting all the server’s ones, X-Forwarded-Proto included.",
     "Runbook: 15 · Redirect loop: \"too many redirects\" behind the reverse proxy. Diagnosis step 1: compare the requested URL with the redirect destination. Follow Fix step 1: restore the forwarded headers on the proxy location.",
     "OIDC app log (edge): “event=force_https path=/ scheme=http x_forwarded_proto=-”. The browser is already using HTTPS, but the app sees HTTP and no forwarded scheme. Restore the proxy’s trusted forwarded headers, including X-Forwarded-Proto."
    ],
@@ -3104,7 +3104,7 @@
    ],
    "hints": [
     "Could the browser be following instructions successfully even though those instructions never take it anywhere new?",
-    "Inspect OIDC app log (edge) for the app’s perceived scheme and use Browser network log (HAR summary) to check the browser’s actual scheme.",
+    "Inspect OIDC app log (edge) for the app’s perceived scheme and use Browser network log (HAR summary) to check the browser’s actual scheme. Then read Recent changes: “+ proxy_set_header X-Request-ID $request_id;” was added to the edge route’s location. In nginx, a location that sets any header of its own stops inheriting all the server’s ones, X-Forwarded-Proto included.",
     "Runbook: 15 · Redirect loop: \"too many redirects\" behind the reverse proxy. Diagnosis step 1: compare the requested URL with the redirect destination. Follow Fix step 1: restore the forwarded headers on the proxy location.",
     "OIDC app log (edge): “event=force_https path=/ scheme=http x_forwarded_proto=-”. The browser is already using HTTPS, but the app sees HTTP and no forwarded scheme. Restore the proxy’s trusted forwarded headers, including X-Forwarded-Proto."
    ],

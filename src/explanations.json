@@ -114,11 +114,11 @@
    "spot": "Reverse proxy (nginx) log: look for upstream sent too big header while reading response header from upstream, not a client request-header error."
   },
   "case-e1e875": {
-   "what": "The edge reverse proxy omitted the header telling Expenses that the browser originally used HTTPS. The app saw its internal HTTP connection and wrongly believed the user was visiting insecurely.",
+   "what": "Someone added a tracing header to the edge proxy’s route for Expenses (Recent changes: + proxy_set_header X-Request-ID $request_id;). In nginx, a location that sets any header of its own stops inheriting the server’s headers, so X-Forwarded-Proto, which tells Expenses the browser used HTTPS, was no longer sent. The app saw its internal HTTP connection and wrongly believed the user was visiting insecurely.",
    "why_seen": "The app redirected the browser to HTTPS, even though it was already using HTTPS. Each repeated request lost the same information, creating an endless redirect loop.",
-   "fix": "Restore trusted forwarded headers, especially X-Forwarded-Proto, on the edge nginx route and ensure the application trusts only the intended proxy. Validate and reload the configuration, then confirm the homepage and a fresh login no longer loop.",
+   "fix": "Restore trusted forwarded headers, especially X-Forwarded-Proto, on the edge nginx route: repeat the server’s proxy_set_header lines in that location next to the new X-Request-ID line, or set X-Request-ID at server level instead, and ensure the application trusts only the intended proxy. Validate and reload the configuration, then confirm the homepage and a fresh login no longer loop.",
    "trap": "Disabling HTTPS enforcement would stop the redirects but remove the application’s protection against insecure requests. Correct the information supplied by the proxy instead.",
-   "spot": "OIDC app log (edge): look for force_https with scheme=http and x_forwarded_proto=- when the browser is already using HTTPS."
+   "spot": "OIDC app log (edge): look for force_https with scheme=http and x_forwarded_proto=- when the browser is already using HTTPS. Then look in Recent changes for a new proxy_set_header line in a location: it silently drops every header that location used to inherit."
   },
   "case-e5db37": {
    "what": "The Expenses client’s access token lifetime had been reduced to ten seconds. An access token is the short-lived credential the app presents when requesting protected API data.",
