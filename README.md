@@ -1,14 +1,23 @@
 # On Call
 
+**[Play On Call](https://markhawk.github.io/on-call/)** in your browser: no setup.
+
+[identity-lab](https://github.com/MarkHawk/identity-lab) is a real Docker lab of login faults, but learning its tools from scratch is hard work. On Call turns it into a game: one ticket, real captured evidence, and hints when you're stuck.
+
+It shows troubleshooting of SSO, MFA, LDAP, RADIUS and proxy faults, built on validated evidence packs and tested with Playwright at phone and desktop widths.
+
 A browser game that trains IT support engineers on identity and login problems. You get a vague ticket from a user at a fictional company, Northgate Supplies, investigate with real tools, take hints if you need them, choose a fix and explain the root cause.
 
 Every tool output in the game is real: it was captured from [identity-lab](https://github.com/MarkHawk/identity-lab) while that fault was live, then redacted. Ticket text is written for the game.
 
 - 56 tickets covering 28 faults: SAML, OIDC, LDAP, RADIUS and MFA, reverse and egress proxies, and browser cookie problems.
-- Play: open `docs/index.html` in a browser, or the GitHub Pages site once published.
 - Career progression (`progression-spec.md`): four ranks from Identity Support Analyst to Identity Incident Lead, unlocking harder tickets as you resolve and master distinct faults. Includes weak spots by fault family, refresher shifts, a 22:00 briefing and a 06:00 handover report. Progress is saved in the browser's localStorage (`oncall.progress.v1`). If storage is blocked, it's kept only for the session.
 
-## How it's built
+## Development
+
+To play a local build, open `docs/index.html` in a browser: it's one self-contained file.
+
+### How it's built
 
 - `src/game.html`: the game page (HTML, CSS and JavaScript in one file), with a `__DATA__` placeholder.
 - `tickets/tickets.json`: the tickets (format `oncall-tickets/1`).
@@ -23,7 +32,7 @@ python3 tools/build.py tickets/tickets.json ../identity-lab/evidence-packs
 
 The build exits with status 1 if any check fails, and leaves `docs/index.html` untouched, so it can be used as a check in scripts or CI. `--out PATH` writes somewhere else, and `--progression PATH` uses a different config.
 
-## Running tests
+### Running tests
 
 The tests are headless-browser tests with [Playwright](https://playwright.dev), under `tests/`. They need Node.js, Python 3 and identity-lab's evidence packs (by default `../identity-lab/evidence-packs`; set `ONCALL_PACKS` to use another path).
 
